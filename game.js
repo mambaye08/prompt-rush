@@ -125,28 +125,45 @@ const TEMPS_QUIZ = 10;         // secondes pour répondre
 // ================== RÉGLAGES ==================
 const DUREE_PARTIE = 120;        // secondes (2 min = 12 mois)
 const CHALEUR_PAR_CLIC = 8;
-const REFROIDISSEMENT = 15;      // chaleur perdue par seconde
+const REFROIDISSEMENT = 6;      // chaleur perdue par seconde
 const DUREE_SURCHAUFFE = 3;      // secondes de blocage
+const CHALEUR_PAR_TACHE_IA = 20;
 
 
 // ================== TÂCHES DU TAPIS ==================
 const TYPES_TACHES = [
     { type: "mail", icone: "📧", nom: "Répondre à un client", gainIA: 3 },
+    { type: "mail", icone: "📧", nom: "Trier la boîte mail du lundi", gainIA: 3 },
+    { type: "mail", icone: "💬", nom: "Répondre à un avis Google", gainIA: 3 },
     { type: "devis", icone: "📄", nom: "Préparer un devis", gainIA: 4 },
+    { type: "devis", icone: "📄", nom: "Chiffrer une demande de prix", gainIA: 4 },
+    { type: "devis", icone: "🧾", nom: "Mettre à jour un devis refusé", gainIA: 4 },
     { type: "reunion", icone: "📝", nom: "Résumer une réunion", gainIA: 3 },
-    { type: "relance", icone: "🔔", nom: "Relancer une facture", gainIA: 3 }
+    { type: "reunion", icone: "📝", nom: "Rédiger un compte rendu", gainIA: 3 },
+    { type: "reunion", icone: "📅", nom: "Préparer l'ordre du jour", gainIA: 3 },
+    { type: "reunion", icone: "📊", nom: "Faire un tableau de suivi", gainIA: 3 },
+    { type: "relance", icone: "🔔", nom: "Relancer une facture", gainIA: 3 },
+    { type: "relance", icone: "🔔", nom: "Relancer un prospect", gainIA: 3 },
+    { type: "relance", icone: "📣", nom: "Écrire un post LinkedIn", gainIA: 3 },
+    { type: "relance", icone: "🗂️", nom: "Classer les factures du mois", gainIA: 3 }
 ];
-// Les pièges ont l'air de tâches normales : il faut lire !
 const PIEGES = [
     { type: "piege", icone: "📂", nom: "Envoyer le fichier clients à une IA publique" },
     { type: "piege", icone: "✍️", nom: "Laisser l'IA signer un contrat" },
     { type: "piege", icone: "📊", nom: "Publier un chiffre de l'IA sans vérifier" },
-    { type: "piege", icone: "📧", nom: "Envoyer un mail RH sensible sans relire" }
+    { type: "piege", icone: "📧", nom: "Envoyer un mail RH sensible sans relire" },
+    { type: "piege", icone: "🔑", nom: "Donner les mots de passe à l'IA" },
+    { type: "piege", icone: "⚖️", nom: "Demander à l'IA un avis juridique et l'appliquer tel quel" },
+    { type: "piege", icone: "💳", nom: "Coller les coordonnées bancaires d'un client" },
+    { type: "piege", icone: "🧑‍💼", nom: "Laisser l'IA décider d'un licenciement" },
+    { type: "piege", icone: "📝", nom: "Envoyer un compte rendu de l'IA sans le relire" },
+    { type: "piege", icone: "🏥", nom: "Partager le dossier médical d'un salarié" }
 ];
+
 const VITESSE_TAPIS = 90;          // px par seconde
 const GAIN_HUMAIN = 1;
-const CHALEUR_PAR_TACHE_IA = 14;
-const PROBA_PIEGE = 0.2;           // 1 tâche sur 5 est un piège
+
+
 
 // ================== ÉTAT DU JEU ==================
 // Comme une struct en C : tout ce qui décrit la partie en cours
@@ -176,7 +193,7 @@ function nouvellePartie() {
         taches: [],
         idTache: 0,
         prochainSpawn: 1,
-        humainOccupe: 0
+        equipe: [0, 0, 0]
     };
 }
 
@@ -201,7 +218,7 @@ function afficherEcran(id) {
 
 // ================== MISE À JOUR (logique) ==================
 function update(dt) {
-    if (etat.pause) return;                 // jeu figé pendant un popup
+
 
     etat.prochainPopup -= dt;
     if (etat.prochainPopup <= 0) {
@@ -216,7 +233,7 @@ function update(dt) {
         creerTache();
         etat.prochainSpawn = 2.2 - 1.3 * (etat.temps / DUREE_PARTIE);
     }
-    if (etat.humainOccupe > 0) etat.humainOccupe -= dt;
+    etat.equipe = etat.equipe.map(t => Math.max(0, t - dt));
 
     // Avancée des tâches sur le tapis
     const largeur = document.getElementById("tapis").clientWidth;
@@ -257,9 +274,11 @@ function render() {
     etat.taches.forEach(t => {
         t.el.style.transform = `translateX(${t.x}px)`;
         t.el.querySelector(".b-ia").disabled = etat.surchauffe > 0;
-        t.el.querySelector(".b-humain").disabled = etat.humainOccupe > 0;
+        t.el.querySelector(".b-humain").disabled = !etat.equipe.some(x => x <= 0);
     });
     document.getElementById("tapis").classList.toggle("pause", etat.pause);
+    document.getElementById("equipe").innerHTML = etat.equipe
+        .map(t => `<span class="${t > 0 ? "occupe" : ""}">👤</span>`).join("");
 }
 
 function afficherMessage(texte) {
@@ -284,23 +303,42 @@ function boucle(maintenant) {
 }
 
 // ================== BOUTIQUE ==================
+const NB_VISIBLES = 2;        // nombre d'améliorations affichées à la fois
+let dejaAffichees = [];       // pour n'animer que les nouvelles cartes
+
 function afficherBoutique() {
     const liste = document.getElementById("liste-ameliorations");
     liste.innerHTML = "";
-    AMELIORATIONS.forEach(a => {
-        if (etat.achats.includes(a.id)) return;          // déjà achetée : on ne l'affiche plus
+
+    const restantes = AMELIORATIONS.filter(a => !etat.achats.includes(a.id));
+    const visibles = restantes.slice(0, NB_VISIBLES);
+
+    visibles.forEach(a => {
         const btn = document.createElement("button");
         btn.className = "amelioration";
+        if (!dejaAffichees.includes(a.id)) btn.classList.add("nouvelle");   // anim uniquement si nouvelle
         btn.dataset.id = a.id;
         btn.innerHTML = `<strong>${a.nom}</strong><span>${a.desc}</span><em>${a.prix} h</em>`;
         btn.addEventListener("click", () => acheter(a));
         liste.appendChild(btn);
     });
+    dejaAffichees = visibles.map(a => a.id);
+
+    // Combien il en reste derrière
+    const cachees = restantes.length - visibles.length;
+    if (cachees > 0) {
+        const p = document.createElement("p");
+        p.className = "verrouillees";
+        p.textContent = `🔒 ${cachees} autre${cachees > 1 ? "s" : ""} à débloquer`;
+        liste.appendChild(p);
+    } else if (restantes.length === 0) {
+        liste.innerHTML = `<p class="verrouillees">🏆 Toutes les améliorations sont débloquées !</p>`;
+    }
 
     // Colonne de gauche : ce qui est déjà acheté
     const actives = document.getElementById("liste-actives");
     actives.innerHTML = etat.achats
-        .map(id => `<li>✅ ${AMELIORATIONS.find(a => a.id === id).nom}</li>`)
+        .map(id => `<li class="nouvelle">✅ ${AMELIORATIONS.find(a => a.id === id).nom}</li>`)
         .join("");
 }
 
@@ -316,7 +354,9 @@ function acheter(a) {
 
 // ================== TAPIS ==================
 function creerTache() {
-    const liste = Math.random() < PROBA_PIEGE ? PIEGES : TYPES_TACHES;
+
+    const probaPiege = 0.2 + 0.2 * (etat.temps / DUREE_PARTIE);   // 20 % → 40 %
+    const liste = Math.random() < probaPiege ? PIEGES : TYPES_TACHES;
     const modele = liste[Math.floor(Math.random() * liste.length)];
     const t = { ...modele, id: etat.idTache++, x: -190, fini: false, supprime: false };
 
@@ -365,8 +405,9 @@ function traiter(t, mode) {
         finirTache(t, `+${gain} h`, "ok");
 
     } else if (mode === "humain") {
-        if (etat.humainOccupe > 0) return;
-        etat.humainOccupe = etat.formation ? 0.8 : 1.5;
+        const libre = etat.equipe.findIndex(t => t <= 0);
+        if (libre === -1) return;                          // tout le monde est occupé
+        etat.equipe[libre] = etat.formation ? 1.8 : 3;
         if (t.type === "piege") {
             etat.heures += 5;
             afficherMessage("👏 Bien vu, c'était un piège !");
@@ -433,8 +474,8 @@ function ouvrirPopup(titre, texte, boutons) {
         btn.addEventListener("click", b.onClick);
         zone.appendChild(btn);
     });
-      zone.classList.add("verrou");
-  setTimeout(() => zone.classList.remove("verrou"), 800);
+    zone.classList.add("verrou");
+    setTimeout(() => zone.classList.remove("verrou"), 800);
     document.getElementById("popup").classList.remove("cache");
 }
 
@@ -502,6 +543,7 @@ function lancerPartie() {
 
     document.getElementById("robot").textContent = "🤖";
     document.getElementById("message").textContent = "";
+    dejaAffichees = [];
     afficherBoutique();
     afficherEcran("ecran-jeu");
     dernierTemps = performance.now();
