@@ -224,7 +224,9 @@ function update(dt) {
         etat.tourQuiz = !etat.tourQuiz;
         return;
     }
-    const vitesse = VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE);
+    const largeur = document.getElementById("tapis").clientWidth;
+    const echelle = Math.min(1, largeur / 900);
+        const vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE)) * echelle;
     etat.decalageTapis += vitesse * dt;
 
     etat.prochainSpawn -= dt;
@@ -236,7 +238,7 @@ function update(dt) {
     }
     etat.equipe = etat.equipe.map(t => Math.max(0, t - dt));
 
-    const largeur = document.getElementById("tapis").clientWidth;
+   
     etat.taches.forEach(t => {
         if (t.fini) return;
         t.x += vitesse * dt;
@@ -423,7 +425,7 @@ function traiter(t, mode) {
             finirTache(t, `+${GAIN_HUMAIN} h`, "ok");
         }
 
-    } else {
+    } else {   // "auto" : traité par une automatisation
         if (t.type === "piege") return finirTache(t, "🛡️ Bloqué", "ok");
         const gain = t.gainIA * etat.gainParClic;
         etat.heures += gain;
@@ -494,7 +496,7 @@ function fermerPopup(message) {
     clearInterval(minuteurQuiz);
     document.getElementById("popup").classList.add("cache");
     etat.pause = false;
-    dernierTemps = performance.now();
+    dernierTemps = performance.now();               // évite un "saut" de temps après la pause
     if (message) afficherMessage(message);
 }
 
