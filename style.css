@@ -57,6 +57,8 @@ h1 {
     margin-top: 20px;
 }
 
+.zone-jeu > * { min-width: 0; }
+
 .zone-robot {
     display: flex;
     flex-direction: column;
