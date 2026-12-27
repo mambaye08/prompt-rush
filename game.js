@@ -301,6 +301,14 @@ function afficherMessage(texte) {
     setTimeout(() => { if (id === idMessage) m.innerHTML = ""; }, 3500);
 }
 
+function secouer() {
+    const ecran = document.getElementById("ecran-jeu");
+    ecran.classList.remove("secousse");
+    void ecran.offsetWidth;
+    ecran.classList.add("secousse");
+    setTimeout(() => ecran.classList.remove("secousse"), 400);
+}
+
 // ================== BOUCLE DE JEU ==================
 let dernierTemps = 0;
 let idBoucle = null;
@@ -411,6 +419,7 @@ function traiter(t, mode) {
         if (etat.surchauffe > 0) return;
         if (t.type === "piege") {
             etat.confiance -= 20;
+            secouer()
             afficherMessage(ic("x-circle-fill") + " Ça, on ne le confie jamais à l'IA !");
             etat.stats.piegesTombes++;
             return finirTache(t, "−20 confiance", "rate");
@@ -423,6 +432,7 @@ function traiter(t, mode) {
             etat.chaleur = 100;
             etat.surchauffe = DUREE_SURCHAUFFE;
             etat.confiance -= 10;
+            secouer()
             afficherMessage(ic("fire") + " Surchauffe ! Trop de tâches confiées d'un coup.");
         }
         etat.stats.ia++;
@@ -564,6 +574,7 @@ function repondreQuiz(juste, expli) {
         fermerPopup(ic("check-circle-fill") + " Bonne réponse ! +30 h. " + expli);
     } else {
         etat.confiance -= 15;
+        secouer()
         fermerPopup(ic("x-circle-fill") + " Raté : −15 confiance. " + expli);
     }
 }
