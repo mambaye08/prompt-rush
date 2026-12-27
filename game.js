@@ -195,7 +195,7 @@ function nouvellePartie() {
         equipe: [0, 0, 0],
         depense: 0,
         decalageTapis: 0,
-            stats: {
+        stats: {
             ia: 0, humain: 0, auto: 0,
             piegesEvites: 0, piegesTombes: 0,
             oubliees: 0, surchauffes: 0,
@@ -646,6 +646,28 @@ function afficherBilan() {
     document.getElementById("conseils").innerHTML = conseils.map(c => `<p>${c}</p>`).join("");
 }
 
+let idDecompte = null;
+
+function decompte(suite) {
+    const el = document.getElementById("decompte");
+    const etapes = ["3", "2", "1", "Go !"];
+    let i = 0;
+    clearInterval(idDecompte);
+    el.classList.remove("cache");
+    el.innerHTML = `<span>${etapes[0]}</span>`;
+
+    idDecompte = setInterval(() => {
+        i++;
+        if (i < etapes.length) {
+            el.innerHTML = `<span>${etapes[i]}</span>`;
+            return;
+        }
+        clearInterval(idDecompte);
+        el.classList.add("cache");
+        suite();
+    }, 700);
+}
+
 function lancerPartie() {
     nouvellePartie();
     document.getElementById("tapis").innerHTML = "";
@@ -658,9 +680,12 @@ function lancerPartie() {
     dejaAffichees = [];
     afficherBoutique();
     afficherEcran("ecran-jeu");
-    dernierTemps = performance.now();
+    render();
     cancelAnimationFrame(idBoucle);
-    idBoucle = requestAnimationFrame(boucle);
+    decompte(() => {
+        dernierTemps = performance.now();
+        idBoucle = requestAnimationFrame(boucle);
+    });
 }
 
 function animerScore(cible) {
