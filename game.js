@@ -12,22 +12,22 @@ const AMELIORATIONS = [
         effet: () => { etat.gainParClic = 3; etat.multChaleur = 0.7; }
     },
     {
-        id: "formation", nom: "Formation de l'équipe", prix: 100, robot: "🦾",
+        id: "formation", nom: "Formation de l'équipe", prix: 80, robot: "🦾",
         desc: "Toute l'équipe utilise l'IA : +2 h/s",
         effet: () => { etat.gainParSeconde += 2; etat.formation = true; }
     },
     {
-        id: "devis", nom: "Automatisation des devis", prix: 250, robot: "🦾",
+        id: "devis", nom: "Automatisation des devis", prix: 150, robot: "🦾",
         desc: "Les devis se préparent tout seuls : +6 h/s",
         effet: () => { etat.gainParSeconde += 6; etat.autoDevis = true; }
     },
     {
-        id: "mails", nom: "Automatisation mails & relances", prix: 500, robot: "🚀",
+        id: "mails", nom: "Automatisation mails & relances", prix: 250, robot: "🚀",
         desc: "Tri des mails et relances : +12 h/s",
         effet: () => { etat.gainParSeconde += 12; etat.autoMails = true; }
     },
     {
-        id: "agent", nom: "Agent IA + validation humaine", prix: 900, robot: "🧠",
+        id: "agent", nom: "Agent IA + validation humaine", prix: 400, robot: "🧠",
         desc: "+25 h/s, et un humain valide : plus d'erreurs graves",
         effet: () => { etat.gainParSeconde += 25; etat.validationHumaine = true; }
     }
@@ -193,7 +193,8 @@ function nouvellePartie() {
         taches: [],
         idTache: 0,
         prochainSpawn: 1,
-        equipe: [0, 0, 0]
+        equipe: [0, 0, 0],
+        depense: 0
     };
 }
 
@@ -345,6 +346,7 @@ function afficherBoutique() {
 function acheter(a) {
     if (etat.heures < a.prix) return;
     etat.heures -= a.prix;
+    etat.depense += a.prix;
     etat.achats.push(a.id);
     a.effet();
     document.getElementById("robot").textContent = a.robot;   // le robot évolue
@@ -565,7 +567,7 @@ function animerScore(cible) {
 
 function finPartie() {
     etat.enCours = false;
-    const score = Math.floor(etat.heures);
+    const score = Math.floor(etat.heures + etat.depense);   // tout ce qui a été gagné
     animerScore(score);
     document.getElementById("rang").textContent = calculerRang(score);
     afficherEcran("ecran-fin");
