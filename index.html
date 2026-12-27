@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prompt Rush</title>
-    <!-- Polices de la charte AXEM -->
     <link
         href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap"
         rel="stylesheet">
@@ -22,7 +21,7 @@
         <button id="btn-jouer" class="btn">Jouer</button>
     </section>
 
-    <!-- ÉCRAN 2 : JEU (caché au départ) -->
+    <!-- ÉCRAN 2 : JEU -->
     <section id="ecran-jeu" class="ecran cache">
 
         <header class="hud">
@@ -36,7 +35,6 @@
         </header>
 
         <main class="zone-jeu">
-            <!-- Centre : le robot à cliquer + sa chaleur -->
             <aside class="actives">
                 <h2>Ton équipe IA</h2>
                 <ul id="liste-actives"></ul>
@@ -54,7 +52,7 @@
                 <p id="message"></p>
             </div>
 
-            <!-- Droite : la boutique (remplie par game.js) -->
+            <!-- BOUTIQUE -->
             <aside class="boutique">
                 <h2>Améliorations</h2>
                 <div id="liste-ameliorations"></div>
@@ -67,7 +65,7 @@
             <p class="legende">🤖 IA : rapide mais ça chauffe · 👤 Humain : lent mais sûr · Attention aux pièges !</p>
         </div>
 
-        <!-- Fenêtre pour les événements et les quiz (cachée par défaut) -->
+        <!-- POPUP -->
         <div id="popup" class="overlay cache">
             <div class="popup">
                 <h3 id="popup-titre"></h3>
@@ -77,7 +75,7 @@
         </div>
     </section>
 
-    <!-- ÉCRAN 3 : FIN (caché au départ) -->
+    <!-- ÉCRAN 3 : FIN -->
     <section id="ecran-fin" class="ecran cache">
         <h2>Fin de l'année !</h2>
         <p class="score"><span id="score-final">0</span> heures gagnées</p>

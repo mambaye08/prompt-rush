@@ -1,5 +1,4 @@
 // ================== AMÉLIORATIONS ==================
-// Chaque amélioration = un objet (comme un tableau de structs en C)
 const AMELIORATIONS = [
     {
         id: "prompt", nom: "Prompt structuré", prix: 15, robot: "img/robot1.webp",
@@ -40,7 +39,7 @@ const EVENEMENTS = [
         id: "hallucination",
         titre: "⚠️ Le robot a inventé un chiffre dans un devis !",
         texte: "Le montant semble crédible… mais il ne vient de nulle part.",
-        protegePar: "validationHumaine",            // si acheté : bloqué automatiquement
+        protegePar: "validationHumaine",
         choix: [
             { label: "Vérifier avant d'envoyer (−5 h)", action: () => { etat.heures -= 5; return "Bonne idée : erreur corrigée."; } },
             {
@@ -118,17 +117,15 @@ const QUIZ = [
         bonne: 1, expli: "L'IA assiste, la responsabilité reste humaine."
     }
 ];
-const INTERVALLE_POPUP = 20;   // secondes de jeu entre deux popups
-const TEMPS_QUIZ = 10;         // secondes pour répondre
-
+const INTERVALLE_POPUP = 20;
+const TEMPS_QUIZ = 10;
 
 // ================== RÉGLAGES ==================
-const DUREE_PARTIE = 120;        // secondes (2 min = 12 mois)
+const DUREE_PARTIE = 120;
 const CHALEUR_PAR_CLIC = 8;
-const REFROIDISSEMENT = 6;      // chaleur perdue par seconde
-const DUREE_SURCHAUFFE = 3;      // secondes de blocage
+const REFROIDISSEMENT = 6;
+const DUREE_SURCHAUFFE = 3;
 const CHALEUR_PAR_TACHE_IA = 20;
-
 
 // ================== TÂCHES DU TAPIS ==================
 const TYPES_TACHES = [
@@ -160,24 +157,21 @@ const PIEGES = [
     { type: "piege", icone: "🏥", nom: "Partager le dossier médical d'un salarié" }
 ];
 
-const VITESSE_DEPART = 90;        // px/s au mois 1
-const VITESSE_FIN = 150;          // px/s au mois 12
-const ECART_MIN = 210;            // largeur d'une carte (190) + 20 px d'espace
+const VITESSE_DEPART = 90;
+const VITESSE_FIN = 150;
+const ECART_MIN = 210;
 const GAIN_HUMAIN = 1;
 
-
-
 // ================== ÉTAT DU JEU ==================
-// Comme une struct en C : tout ce qui décrit la partie en cours
 let etat = {};
 
 function nouvellePartie() {
     etat = {
-        temps: 0,          // secondes écoulées
-        heures: 0,         // monnaie + score
-        confiance: 100,    // 0 = partie perdue
-        chaleur: 0,        // 0 à 100
-        surchauffe: 0,     // secondes de blocage restantes
+        temps: 0,
+        heures: 0,
+        confiance: 100,
+        chaleur: 0,
+        surchauffe: 0,
         gainParClic: 1,
         gainParSeconde: 0,
         enCours: true,
@@ -187,10 +181,10 @@ function nouvellePartie() {
         validationHumaine: false,
         achats: [],
         pause: false,
-        prochainPopup: 12,                    // 1er popup au bout de 12 s
-        tourQuiz: false,                      // alterne événement / quiz
+        prochainPopup: 12,
+        tourQuiz: false,
         pileEvenements: melanger([...EVENEMENTS]),
-        pileQuiz: melanger([...QUIZ]),        // id des améliorations achetées
+        pileQuiz: melanger([...QUIZ]),
         autoMails: false,
         taches: [],
         idTache: 0,
@@ -212,17 +206,16 @@ function afficherEcran(id) {
         suivant.classList.remove("cache");
         return;
     }
-    actuel.classList.add("sortie");              // fondu de sortie
+    actuel.classList.add("sortie");
     setTimeout(() => {
         actuel.classList.remove("sortie");
         actuel.classList.add("cache");
-        suivant.classList.remove("cache");         // l'animation d'apparition se lance toute seule
+        suivant.classList.remove("cache");
     }, 250);
 }
 
 // ================== MISE À JOUR (logique) ==================
 function update(dt) {
-
 
     etat.prochainPopup -= dt;
     if (etat.prochainPopup <= 0) {
@@ -231,12 +224,9 @@ function update(dt) {
         etat.tourQuiz = !etat.tourQuiz;
         return;
     }
-    // Apparition des tâches, de plus en plus vite (2,2 s → 0,9 s)
-    // Vitesse du tapis : accélère au fil des mois
     const vitesse = VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE);
     etat.decalageTapis += vitesse * dt;
 
-    // Nouvelle tâche : seulement s'il y a la place derrière la précédente
     etat.prochainSpawn -= dt;
     const derniere = etat.taches[etat.taches.length - 1];
     const place = !derniere || derniere.x > -190 + ECART_MIN;
@@ -246,7 +236,6 @@ function update(dt) {
     }
     etat.equipe = etat.equipe.map(t => Math.max(0, t - dt));
 
-    // Avancée des tâches
     const largeur = document.getElementById("tapis").clientWidth;
     etat.taches.forEach(t => {
         if (t.fini) return;
@@ -257,17 +246,13 @@ function update(dt) {
    
     etat.taches = etat.taches.filter(t => !t.supprime);
 
-    // dt = temps écoulé depuis la dernière image, en secondes
     etat.temps += dt;
     etat.heures += etat.gainParSeconde * dt;
 
-    // Le robot refroidit tout seul
     etat.chaleur = Math.max(0, etat.chaleur - REFROIDISSEMENT * dt);
 
-    // Fin de la surchauffe
     if (etat.surchauffe > 0) etat.surchauffe -= dt;
 
-    // Conditions de fin
     if (etat.temps >= DUREE_PARTIE || etat.confiance <= 0) finPartie();
       etat.heures = Math.max(0, etat.heures);
 }
@@ -302,7 +287,6 @@ function afficherMessage(texte) {
 }
 
 // ================== BOUCLE DE JEU ==================
-// Équivalent du while(!WindowShouldClose()) de raylib
 let dernierTemps = 0;
 let idBoucle = null;
 
@@ -317,8 +301,8 @@ function boucle(maintenant) {
 }
 
 // ================== BOUTIQUE ==================
-const NB_VISIBLES = 2;        // nombre d'améliorations affichées à la fois
-let dejaAffichees = [];       // pour n'animer que les nouvelles cartes
+const NB_VISIBLES = 2;
+let dejaAffichees = [];
 
 function afficherBoutique() {
     const liste = document.getElementById("liste-ameliorations");
@@ -330,7 +314,7 @@ function afficherBoutique() {
     visibles.forEach(a => {
         const btn = document.createElement("button");
         btn.className = "amelioration";
-        if (!dejaAffichees.includes(a.id)) btn.classList.add("nouvelle");   // anim uniquement si nouvelle
+        if (!dejaAffichees.includes(a.id)) btn.classList.add("nouvelle");
         btn.dataset.id = a.id;
         btn.innerHTML = `<strong>${a.nom}</strong><span>${a.desc}</span><em>${a.prix} h</em>`;
         btn.addEventListener("click", () => acheter(a));
@@ -338,7 +322,6 @@ function afficherBoutique() {
     });
     dejaAffichees = visibles.map(a => a.id);
 
-    // Combien il en reste derrière
     const cachees = restantes.length - visibles.length;
     if (cachees > 0) {
         const p = document.createElement("p");
@@ -349,7 +332,6 @@ function afficherBoutique() {
         liste.innerHTML = `<p class="verrouillees">🏆 Toutes les améliorations sont débloquées !</p>`;
     }
 
-    // Colonne de gauche : ce qui est déjà acheté
     const actives = document.getElementById("liste-actives");
     actives.innerHTML = etat.achats
         .map(id => `<li class="nouvelle">✅ ${AMELIORATIONS.find(a => a.id === id).nom}</li>`)
@@ -363,12 +345,12 @@ function acheter(a) {
     etat.achats.push(a.id);
     a.effet();
     const robot = document.getElementById("robot");
-    if (!robot.src.endsWith(a.robot)) {          // on n'anime que si l'image change
+    if (!robot.src.endsWith(a.robot)) {
         robot.src = a.robot;
         robot.classList.add("evolution");
         setTimeout(() => robot.classList.remove("evolution"), 600);
     }
-    if (a.id === "agent") {                      // forme finale
+    if (a.id === "agent") {
         robot.classList.add("final");
         document.getElementById("badge-humain").classList.remove("cache");
     }
@@ -379,7 +361,7 @@ function acheter(a) {
 // ================== TAPIS ==================
 function creerTache() {
 
-    const probaPiege = 0.2 + 0.2 * (etat.temps / DUREE_PARTIE);   // 20 % → 40 %
+    const probaPiege = 0.2 + 0.2 * (etat.temps / DUREE_PARTIE);
     const liste = Math.random() < probaPiege ? PIEGES : TYPES_TACHES;
     const modele = liste[Math.floor(Math.random() * liste.length)];
     const t = { ...modele, id: etat.idTache++, x: -190, fini: false, supprime: false };
@@ -400,8 +382,8 @@ function creerTache() {
 }
 
 function estAutomatisee(t) {
-    if (t.type === "piege") return etat.validationHumaine;   // l'agent bloque les pièges
-    if (etat.validationHumaine) return true;                  // l'agent gère tout le reste
+    if (t.type === "piege") return etat.validationHumaine;
+    if (etat.validationHumaine) return true;
     if (t.type === "devis") return etat.autoDevis;
     if (t.type === "mail" || t.type === "relance") return etat.autoMails;
     return false;
@@ -430,7 +412,7 @@ function traiter(t, mode) {
 
     } else if (mode === "humain") {
         const libre = etat.equipe.findIndex(t => t <= 0);
-        if (libre === -1) return;                          // tout le monde est occupé
+        if (libre === -1) return;
         etat.equipe[libre] = etat.formation ? 1.8 : 3;
         if (t.type === "piege") {
             etat.heures += 5;
@@ -441,7 +423,7 @@ function traiter(t, mode) {
             finirTache(t, `+${GAIN_HUMAIN} h`, "ok");
         }
 
-    } else {   // "auto" : traité par une automatisation
+    } else {
         if (t.type === "piege") return finirTache(t, "🛡️ Bloqué", "ok");
         const gain = t.gainIA * etat.gainParClic;
         etat.heures += gain;
@@ -450,7 +432,7 @@ function traiter(t, mode) {
 }
 
 function expirer(t) {
-    if (t.type === "piege") return finirTache(t, "", "neutre");   // piège ignoré : pas grave
+    if (t.type === "piege") return finirTache(t, "", "neutre");
     etat.confiance -= 3;
     finirTache(t, "Oubliée −3", "rate");
 }
@@ -463,7 +445,7 @@ function finirTache(t, texte, style) {
     if (style === "ok") {
         const robot = document.getElementById("robot");
         robot.classList.remove("saut");
-        void robot.offsetWidth;            // astuce pour relancer l'animation
+        void robot.offsetWidth;
         robot.classList.add("saut");
     }
 }
@@ -477,9 +459,8 @@ function flotter(texte, x, style) {
     setTimeout(() => f.remove(), 900);
 }
 
-
 // ================== POPUPS ==================
-function melanger(tab) {                       // mélange de Fisher-Yates
+function melanger(tab) {
     for (let i = tab.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [tab[i], tab[j]] = [tab[j], tab[i]];
@@ -500,7 +481,7 @@ function ouvrirPopup(titre, texte, boutons) {
         btn.className = "choix";
         const lettre = "ABC"[boutons.indexOf(b)];
         btn.innerHTML = `<span class="lettre">${lettre}</span><span>${b.label}</span>`;
-        if (b.cache) btn.classList.add("elimine");   // indice : réponse éliminée
+        if (b.cache) btn.classList.add("elimine");
         btn.addEventListener("click", b.onClick);
         zone.appendChild(btn);
     });
@@ -513,7 +494,7 @@ function fermerPopup(message) {
     clearInterval(minuteurQuiz);
     document.getElementById("popup").classList.add("cache");
     etat.pause = false;
-    dernierTemps = performance.now();               // évite un "saut" de temps après la pause
+    dernierTemps = performance.now();
     if (message) afficherMessage(message);
 }
 
@@ -521,7 +502,6 @@ function ouvrirEvenement() {
     if (etat.pileEvenements.length === 0) etat.pileEvenements = melanger([...EVENEMENTS]);
     const ev = etat.pileEvenements.pop();
 
-    // Protégé par une amélioration ? L'erreur est bloquée sans popup
     if (ev.protegePar && etat[ev.protegePar]) {
         afficherMessage("🛡️ La validation humaine a bloqué une erreur de l'IA !");
         return;
@@ -536,7 +516,6 @@ function ouvrirQuiz() {
     if (etat.pileQuiz.length === 0) etat.pileQuiz = melanger([...QUIZ]);
     const qz = etat.pileQuiz.pop();
 
-    // Indice si l'équipe est formée : on élimine une mauvaise réponse
     const mauvaises = qz.r.map((_, i) => i).filter(i => i !== qz.bonne);
     const eliminee = etat.formation ? mauvaises[Math.floor(Math.random() * mauvaises.length)] : -1;
 
@@ -569,7 +548,6 @@ function repondreQuiz(juste, expli) {
 function lancerPartie() {
     nouvellePartie();
     document.getElementById("tapis").innerHTML = "";
-    // Remise à zéro de l'affichage
 
     const robot = document.getElementById("robot");
     robot.src = "img/robot1.webp";
@@ -580,13 +558,13 @@ function lancerPartie() {
     afficherBoutique();
     afficherEcran("ecran-jeu");
     dernierTemps = performance.now();
-    cancelAnimationFrame(idBoucle);   // stoppe une éventuelle ancienne boucle
+    cancelAnimationFrame(idBoucle);
     idBoucle = requestAnimationFrame(boucle);
 }
 
 function animerScore(cible) {
     const el = document.getElementById("score-final");
-    const duree = 1200;                       // ms
+    const duree = 1200;
     const debut = performance.now();
     function etape(t) {
         const p = Math.min(1, (t - debut) / duree);
@@ -598,7 +576,7 @@ function animerScore(cible) {
 
 function finPartie() {
     etat.enCours = false;
-    const score = Math.floor(etat.heures + etat.depense);   // tout ce qui a été gagné
+    const score = Math.floor(etat.heures + etat.depense);
     animerScore(score);
     document.getElementById("rang").textContent = calculerRang(score);
     afficherEcran("ecran-fin");
