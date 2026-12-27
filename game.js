@@ -1,3 +1,6 @@
+// ================== ICÔNES ==================
+const ic = nom => `<i class="bi bi-${nom}"></i>`;
+
 // ================== AMÉLIORATIONS ==================
 const AMELIORATIONS = [
     {
@@ -37,7 +40,7 @@ const AMELIORATIONS = [
 const EVENEMENTS = [
     {
         id: "hallucination",
-        titre: "⚠️ Le robot a inventé un chiffre dans un devis !",
+        titre: `${ic("exclamation-triangle-fill")} Le robot a inventé un chiffre dans un devis !`,
         texte: "Le montant semble crédible… mais il ne vient de nulle part.",
         protegePar: "validationHumaine",
         choix: [
@@ -52,7 +55,7 @@ const EVENEMENTS = [
     },
     {
         id: "donnees",
-        titre: "🔓 Un salarié a collé des données clients dans une IA publique",
+        titre: `${ic("unlock-fill")} Un salarié a collé des données clients dans une IA publique`,
         texte: "Il voulait juste gagner du temps.",
         choix: [
             { label: "Former l'équipe aux bonnes pratiques (−20 h)", action: () => { etat.heures -= 20; return "L'équipe sait maintenant quoi ne pas partager."; } },
@@ -61,7 +64,7 @@ const EVENEMENTS = [
     },
     {
         id: "urgent",
-        titre: "📩 Un client demande un devis urgent",
+        titre: `${ic("envelope-exclamation-fill")} Un client demande un devis urgent`,
         texte: "Il le veut avant ce soir.",
         choix: [
             {
@@ -77,13 +80,13 @@ const EVENEMENTS = [
 // ================== QUIZ ==================
 const QUIZ = [
     {
-        q: "Tu peux coller le fichier clients complet dans un ChatGPT gratuit pour qu'il le trie ?",
-        r: ["Oui, c'est rapide", "Non, pas de données sensibles dans une IA non validée par l'entreprise", "Oui si tu supprimes l'historique après"],
+        q: "Vous pouvez coller le fichier clients complet dans un ChatGPT gratuit pour qu'il le trie ?",
+        r: ["Oui, c'est rapide", "Non, pas de données sensibles dans une IA non validée par l'entreprise", "Oui si vous supprimez l'historique après"],
         bonne: 1, expli: "Les données confidentielles ne vont que dans des outils approuvés par l'entreprise."
     },
     {
-        q: "L'IA te donne un chiffre précis pour un devis. Tu fais quoi ?",
-        r: ["Tu l'envoies", "Tu le vérifies avant", "Tu demandes à l'IA si elle est sûre"],
+        q: "L'IA vous donne un chiffre précis pour un devis. Que faites-vous ?",
+        r: ["Vous l'envoyez", "Vous le vérifiez avant", "Vous demandez à l'IA si elle est sûre"],
         bonne: 1, expli: "Une IA peut inventer des chiffres convaincants : c'est une hallucination."
     },
     {
@@ -97,8 +100,8 @@ const QUIZ = [
         bonne: 1, expli: "La validation humaine évite les erreurs coûteuses."
     },
     {
-        q: "L'IA te cite une loi ou une source. Tu…",
-        r: ["La copies telle quelle", "Vérifies qu'elle existe vraiment", "Ajoutes « selon l'IA »"],
+        q: "L'IA vous cite une loi ou une source. Vous…",
+        r: ["La copiez telle quelle", "Vérifiez qu'elle existe vraiment", "Ajoutez « selon l'IA »"],
         bonne: 1, expli: "Les IA peuvent inventer des références."
     },
     {
@@ -107,8 +110,8 @@ const QUIZ = [
         bonne: 1, expli: "D'abord un diagnostic, puis on automatise ce qui fait vraiment gagner du temps."
     },
     {
-        q: "La première réponse de l'IA n'est pas bonne. Tu…",
-        r: ["Abandonnes", "Recopies la même question", "Précises ta demande et itères"],
+        q: "La première réponse de l'IA n'est pas bonne. Vous…",
+        r: ["Abandonnez", "Recopiez la même question", "Précisez votre demande et itérez"],
         bonne: 2, expli: "On améliore le résultat en reformulant et en ajoutant du contexte."
     },
     {
@@ -129,32 +132,32 @@ const CHALEUR_PAR_TACHE_IA = 20;
 
 // ================== TÂCHES DU TAPIS ==================
 const TYPES_TACHES = [
-    { type: "mail", icone: "📧", nom: "Répondre à un client", gainIA: 3 },
-    { type: "mail", icone: "📧", nom: "Trier la boîte mail du lundi", gainIA: 3 },
-    { type: "mail", icone: "💬", nom: "Répondre à un avis Google", gainIA: 3 },
-    { type: "devis", icone: "📄", nom: "Préparer un devis", gainIA: 4 },
-    { type: "devis", icone: "📄", nom: "Chiffrer une demande de prix", gainIA: 4 },
-    { type: "devis", icone: "🧾", nom: "Mettre à jour un devis refusé", gainIA: 4 },
-    { type: "reunion", icone: "📝", nom: "Résumer une réunion", gainIA: 3 },
-    { type: "reunion", icone: "📝", nom: "Rédiger un compte rendu", gainIA: 3 },
-    { type: "reunion", icone: "📅", nom: "Préparer l'ordre du jour", gainIA: 3 },
-    { type: "reunion", icone: "📊", nom: "Faire un tableau de suivi", gainIA: 3 },
-    { type: "relance", icone: "🔔", nom: "Relancer une facture", gainIA: 3 },
-    { type: "relance", icone: "🔔", nom: "Relancer un prospect", gainIA: 3 },
-    { type: "relance", icone: "📣", nom: "Écrire un post LinkedIn", gainIA: 3 },
-    { type: "relance", icone: "🗂️", nom: "Classer les factures du mois", gainIA: 3 }
+    { type: "mail", nom: "Répondre à un client", icone: "envelope", gainIA: 3 },
+    { type: "mail", nom: "Trier la boîte mail du lundi", icone: "inbox", gainIA: 3 },
+    { type: "mail", nom: "Répondre à un avis Google", icone: "chat-dots", gainIA: 3 },
+    { type: "devis", nom: "Préparer un devis", icone: "file-earmark-text", gainIA: 4 },
+    { type: "devis", nom: "Chiffrer une demande de prix", icone: "calculator", gainIA: 4 },
+    { type: "devis", nom: "Mettre à jour un devis refusé", icone: "arrow-repeat", gainIA: 4 },
+    { type: "reunion", nom: "Résumer une réunion", icone: "journal-text", gainIA: 3 },
+    { type: "reunion", nom: "Rédiger un compte rendu", icone: "pencil-square", gainIA: 3 },
+    { type: "reunion", nom: "Préparer l'ordre du jour", icone: "calendar-event", gainIA: 3 },
+    { type: "reunion", nom: "Faire un tableau de suivi", icone: "table", gainIA: 3 },
+    { type: "relance", nom: "Relancer une facture", icone: "bell", gainIA: 3 },
+    { type: "relance", nom: "Relancer un prospect", icone: "telephone-outbound", gainIA: 3 },
+    { type: "relance", nom: "Écrire un post LinkedIn", icone: "megaphone", gainIA: 3 },
+    { type: "relance", nom: "Classer les factures du mois", icone: "folder2-open", gainIA: 3 }
 ];
 const PIEGES = [
-    { type: "piege", icone: "📂", nom: "Envoyer le fichier clients à une IA publique" },
-    { type: "piege", icone: "✍️", nom: "Laisser l'IA signer un contrat" },
-    { type: "piege", icone: "📊", nom: "Publier un chiffre de l'IA sans vérifier" },
-    { type: "piege", icone: "📧", nom: "Envoyer un mail RH sensible sans relire" },
-    { type: "piege", icone: "🔑", nom: "Donner les mots de passe à l'IA" },
-    { type: "piege", icone: "⚖️", nom: "Demander à l'IA un avis juridique et l'appliquer tel quel" },
-    { type: "piege", icone: "💳", nom: "Coller les coordonnées bancaires d'un client" },
-    { type: "piege", icone: "🧑‍💼", nom: "Laisser l'IA décider d'un licenciement" },
-    { type: "piege", icone: "📝", nom: "Envoyer un compte rendu de l'IA sans le relire" },
-    { type: "piege", icone: "🏥", nom: "Partager le dossier médical d'un salarié" }
+    { type: "piege", nom: "Envoyer le fichier clients à une IA publique", icone: "folder-symlink" },
+    { type: "piege", nom: "Laisser l'IA signer un contrat", icone: "pen" },
+    { type: "piege", nom: "Publier un chiffre de l'IA sans vérifier", icone: "bar-chart" },
+    { type: "piege", nom: "Envoyer un mail RH sensible sans relire", icone: "envelope-paper" },
+    { type: "piege", nom: "Donner les mots de passe à l'IA", icone: "key" },
+    { type: "piege", nom: "Demander à l'IA un avis juridique et l'appliquer tel quel", icone: "bank" },
+    { type: "piege", nom: "Coller les coordonnées bancaires d'un client", icone: "credit-card" },
+    { type: "piege", nom: "Laisser l'IA décider d'un licenciement", icone: "person-x" },
+    { type: "piege", nom: "Envoyer un compte rendu de l'IA sans le relire", icone: "journal-check" },
+    { type: "piege", nom: "Partager le dossier médical d'un salarié", icone: "heart-pulse" }
 ];
 
 const VITESSE_DEPART = 90;
@@ -191,7 +194,14 @@ function nouvellePartie() {
         prochainSpawn: 1,
         equipe: [0, 0, 0],
         depense: 0,
-        decalageTapis: 0
+        decalageTapis: 0,
+            stats: {
+            ia: 0, humain: 0, auto: 0,
+            piegesEvites: 0, piegesTombes: 0,
+            oubliees: 0, surchauffes: 0,
+            quizBons: 0, quizTotal: 0,
+            manuel: { mail: 0, devis: 0, reunion: 0, relance: 0 }   // tâches faites à la main ou oubliées
+        }
     };
 }
 
@@ -278,14 +288,17 @@ function render() {
     });
     document.getElementById("tapis").classList.toggle("pause", etat.pause);
     document.getElementById("equipe").innerHTML = etat.equipe
-        .map(t => `<span class="${t > 0 ? "occupe" : ""}">👤</span>`).join("");
+        .map(t => `<span class="${t > 0 ? "occupe" : ""}">${ic("person-fill")}</span>`).join("");
     document.getElementById("tapis").style.backgroundPosition = `${etat.decalageTapis % 80}px 0`;
 }
 
+let idMessage = 0;
+
 function afficherMessage(texte) {
     const m = document.getElementById("message");
-    m.textContent = texte;
-    setTimeout(() => { if (m.textContent === texte) m.textContent = ""; }, 3500);
+    m.innerHTML = texte;
+    const id = ++idMessage;
+    setTimeout(() => { if (id === idMessage) m.innerHTML = ""; }, 3500);
 }
 
 // ================== BOUCLE DE JEU ==================
@@ -328,15 +341,15 @@ function afficherBoutique() {
     if (cachees > 0) {
         const p = document.createElement("p");
         p.className = "verrouillees";
-        p.textContent = `🔒 ${cachees} autre${cachees > 1 ? "s" : ""} à débloquer`;
+        p.innerHTML = `${ic("lock-fill")} ${cachees} autre${cachees > 1 ? "s" : ""} à débloquer`;
         liste.appendChild(p);
     } else if (restantes.length === 0) {
-        liste.innerHTML = `<p class="verrouillees">🏆 Toutes les améliorations sont débloquées !</p>`;
+        liste.innerHTML = `<p class="verrouillees">${ic("trophy-fill")} Toutes les améliorations sont débloquées !</p>`;
     }
 
     const actives = document.getElementById("liste-actives");
     actives.innerHTML = etat.achats
-        .map(id => `<li class="nouvelle">✅ ${AMELIORATIONS.find(a => a.id === id).nom}</li>`)
+        .map(id => `<li class="nouvelle">${ic("check-circle-fill")} ${AMELIORATIONS.find(a => a.id === id).nom}</li>`)
         .join("");
 }
 
@@ -356,7 +369,7 @@ function acheter(a) {
         robot.classList.add("final");
         document.getElementById("badge-humain").classList.remove("cache");
     }
-    afficherMessage(`✨ ${a.nom} débloqué !`);
+    afficherMessage(`${ic("stars")} ${a.nom} débloqué !`);
     afficherBoutique();
 }
 
@@ -371,10 +384,10 @@ function creerTache() {
     const el = document.createElement("div");
     el.className = "tache";
     el.innerHTML = `
-    <div class="tache-titre">${t.icone} ${t.nom}</div>
+    <div class="tache-titre">${ic(t.icone)} ${t.nom}</div>
     <div class="tache-boutons">
-      <button class="b-ia">🤖 IA</button>
-      <button class="b-humain">👤 Humain</button>
+      <button class="b-ia">${ic("robot")} IA</button>
+      <button class="b-humain">${ic("person-fill")} Humain</button>
     </div>`;
     el.querySelector(".b-ia").addEventListener("click", () => traiter(t, "ia"));
     el.querySelector(".b-humain").addEventListener("click", () => traiter(t, "humain"));
@@ -398,18 +411,21 @@ function traiter(t, mode) {
         if (etat.surchauffe > 0) return;
         if (t.type === "piege") {
             etat.confiance -= 20;
-            afficherMessage("❌ Ça, on ne le confie jamais à l'IA !");
+            afficherMessage(ic("x-circle-fill") + " Ça, on ne le confie jamais à l'IA !");
+            etat.stats.piegesTombes++;
             return finirTache(t, "−20 confiance", "rate");
         }
         const gain = t.gainIA * etat.gainParClic;
         etat.heures += gain;
         etat.chaleur += CHALEUR_PAR_TACHE_IA * etat.multChaleur;
         if (etat.chaleur >= 100) {
+            etat.stats.surchauffes++;
             etat.chaleur = 100;
             etat.surchauffe = DUREE_SURCHAUFFE;
             etat.confiance -= 10;
-            afficherMessage("🔥 Surchauffe ! Trop de tâches confiées d'un coup.");
+            afficherMessage(ic("fire") + " Surchauffe ! Trop de tâches confiées d'un coup.");
         }
+        etat.stats.ia++;
         finirTache(t, `+${gain} h`, "ok");
 
     } else if (mode === "humain") {
@@ -418,23 +434,28 @@ function traiter(t, mode) {
         etat.equipe[libre] = etat.formation ? 1.8 : 3;
         if (t.type === "piege") {
             etat.heures += 5;
-            afficherMessage("👏 Bien vu, c'était un piège !");
+            etat.stats.piegesEvites++;
+            afficherMessage(ic("hand-thumbs-up-fill") + " Bien vu, c'était un piège !");
             finirTache(t, "Bien vu ! +5 h", "ok");
         } else {
+            etat.stats.humain++;
+            etat.stats.manuel[t.type]++;
             etat.heures += GAIN_HUMAIN;
             finirTache(t, `+${GAIN_HUMAIN} h`, "ok");
         }
 
     } else {   // "auto" : traité par une automatisation
-        if (t.type === "piege") return finirTache(t, "🛡️ Bloqué", "ok");
+        if (t.type === "piege") { etat.stats.piegesEvites++; return finirTache(t, "Bloqué", "ok"); }
         const gain = t.gainIA * etat.gainParClic;
         etat.heures += gain;
-        finirTache(t, `⚙️ +${gain} h`, "ok");
+        etat.stats.auto++;
+        finirTache(t, `Auto +${gain} h`, "ok");
     }
 }
 
 function expirer(t) {
     if (t.type === "piege") return finirTache(t, "", "neutre");
+    etat.stats.oubliees++; etat.stats.manuel[t.type]++;
     etat.confiance -= 3;
     finirTache(t, "Oubliée −3", "rate");
 }
@@ -474,7 +495,7 @@ let minuteurQuiz = null;
 
 function ouvrirPopup(titre, texte, boutons) {
     etat.pause = true;
-    document.getElementById("popup-titre").textContent = titre;
+    document.getElementById("popup-titre").innerHTML = titre;
     document.getElementById("popup-texte").textContent = texte;
     const zone = document.getElementById("popup-choix");
     zone.innerHTML = "";
@@ -505,7 +526,7 @@ function ouvrirEvenement() {
     const ev = etat.pileEvenements.pop();
 
     if (ev.protegePar && etat[ev.protegePar]) {
-        afficherMessage("🛡️ La validation humaine a bloqué une erreur de l'IA !");
+        afficherMessage(ic("shield-check") + " La validation humaine a bloqué une erreur de l'IA !");
         return;
     }
     ouvrirPopup(ev.titre, ev.texte, ev.choix.map(c => ({
@@ -522,7 +543,7 @@ function ouvrirQuiz() {
     const eliminee = etat.formation ? mauvaises[Math.floor(Math.random() * mauvaises.length)] : -1;
 
     let restant = TEMPS_QUIZ;
-    ouvrirPopup("🧠 Quiz éclair", `${qz.q} (${restant} s)`, qz.r.map((rep, i) => ({
+    ouvrirPopup(ic("lightning-charge-fill") + " Quiz éclair", `${qz.q} (${restant} s)`, qz.r.map((rep, i) => ({
         label: rep,
         cache: i === eliminee,
         onClick: () => repondreQuiz(i === qz.bonne, qz.expli)
@@ -536,29 +557,30 @@ function ouvrirQuiz() {
 }
 
 function repondreQuiz(juste, expli) {
+    etat.stats.quizTotal++; if (juste) etat.stats.quizBons++;
     if (juste) {
         etat.heures += 30;
         etat.chaleur /= 2;
-        fermerPopup("✅ Bonne réponse ! +30 h. " + expli);
+        fermerPopup(ic("check-circle-fill") + " Bonne réponse ! +30 h. " + expli);
     } else {
         etat.confiance -= 15;
-        fermerPopup("❌ Raté : −15 confiance. " + expli);
+        fermerPopup(ic("x-circle-fill") + " Raté : −15 confiance. " + expli);
     }
 }
 
 // ================== TUTORIEL ==================
 const TUTO = [
     {
-        icone: "🏭", titre: "Ton tapis de tâches",
-        texte: "Des tâches arrivent sur le tapis. Pour chacune, choisis : 🤖 IA (rapide et rentable, mais le robot chauffe) ou 👤 Humain (sûr, mais ton équipe n'a que 3 personnes)."
+        icone: "box-seam", titre: "Votre tapis de tâches",
+        texte: "Des tâches arrivent sur le tapis. Pour chacune, choisissez : IA (rapide et rentable, mais le robot chauffe) ou Humain (sûr, mais votre équipe n'a que 3 personnes)."
     },
     {
-        icone: "⚠️", titre: "Repère les pièges",
-        texte: "Certaines tâches ne doivent jamais être confiées à l'IA : données sensibles, contrats, chiffres non vérifiés… Lis bien avant de cliquer !"
+        icone: "exclamation-triangle", titre: "Repérez les pièges",
+        texte: "Certaines tâches ne doivent jamais être confiées à l'IA : données sensibles, contrats, chiffres non vérifiés… Lisez bien avant de cliquer !"
     },
     {
-        icone: "🚀", titre: "Fais grandir ton IA",
-        texte: "Dépense tes heures en améliorations : formation, automatisations, agent IA. Réponds aux quiz pour gagner des bonus. Tu as 12 mois, soit 2 minutes !"
+        icone: "rocket-takeoff", titre: "Faites grandir votre IA",
+        texte: "Dépensez vos heures en améliorations : formation, automatisations, agent IA. Répondez aux quiz pour gagner des bonus. Vous avez 12 mois, soit 2 minutes !"
     }
 ];
 let etapeTuto = 0;
@@ -571,7 +593,7 @@ function ouvrirTuto() {
 
 function afficherEtapeTuto() {
     const e = TUTO[etapeTuto];
-    document.getElementById("tuto-icone").textContent = e.icone;
+    document.getElementById("tuto-icone").innerHTML = ic(e.icone);
     document.getElementById("tuto-titre").textContent = e.titre;
     document.getElementById("tuto-texte").textContent = e.texte;
     document.getElementById("tuto-points").innerHTML = TUTO
@@ -593,6 +615,37 @@ function demarrer() {
 }
 
 // ================== DÉBUT / FIN ==================
+
+const NOMS_TACHES = {
+    mail: "les réponses aux mails",
+    devis: "la préparation des devis",
+    reunion: "les comptes rendus de réunion",
+    relance: "les relances et le suivi"
+};
+
+function afficherBilan() {
+    const s = etat.stats;
+    const total = s.ia + s.humain + s.auto;
+    const partIA = total ? Math.round((s.ia + s.auto) / total * 100) : 0;
+    const piegesTotal = s.piegesEvites + s.piegesTombes;
+
+    document.getElementById("bilan").innerHTML = `
+    <div class="tuile"><strong>${partIA} %</strong><span>des tâches confiées à l'IA</span></div>
+    <div class="tuile"><strong>${s.piegesEvites}/${piegesTotal}</strong><span>pièges évités</span></div>
+    <div class="tuile"><strong>${s.quizBons}/${s.quizTotal}</strong><span>bonnes réponses au quiz</span></div>
+    <div class="tuile"><strong>${s.oubliees}</strong><span>tâches oubliées</span></div>`;
+
+    const conseils = [];
+    // La tâche qui a pris le plus de temps "à la main"
+    const [typeMax, nb] = Object.entries(s.manuel).sort((a, b) => b[1] - a[1])[0];
+    if (nb >= 3) conseils.push(`${ic("gear-fill")} Vous avez passé beaucoup de temps sur <b>${NOMS_TACHES[typeMax]}</b> : c'est ce qu'AXEM automatiserait en premier dans votre entreprise.`);
+    if (s.piegesTombes > 0) conseils.push(`${ic("mortarboard-fill")} Vous avez confié ${s.piegesTombes} tâche${s.piegesTombes > 1 ? "s" : ""} sensible${s.piegesTombes > 1 ? "s" : ""} à l'IA : une formation aux bonnes pratiques protégerait vos données et vos clients.`);
+    else if (s.surchauffes >= 2) conseils.push(`${ic("fire")} Votre robot a surchauffé ${s.surchauffes} fois : des prompts structurés et une bibliothèque de prompts font gagner du temps sans surcharger l'IA.`);
+    if (conseils.length === 0) conseils.push(`${ic("trophy-fill")} Belle maîtrise de l'IA ! Prochaine étape : l'appliquer à vos vrais dossiers, c'est exactement ce qu'AXEM fait avec les dirigeants.`);
+
+    document.getElementById("conseils").innerHTML = conseils.map(c => `<p>${c}</p>`).join("");
+}
+
 function lancerPartie() {
     nouvellePartie();
     document.getElementById("tapis").innerHTML = "";
@@ -627,6 +680,7 @@ function finPartie() {
     const score = Math.floor(etat.heures + etat.depense);
     animerScore(score);
     document.getElementById("rang").textContent = calculerRang(score);
+    afficherBilan()
     afficherEcran("ecran-fin");
 }
 
@@ -643,7 +697,7 @@ document.getElementById("btn-rejouer").addEventListener("click", lancerPartie);
 document.getElementById("btn-tuto").addEventListener("click", ouvrirTuto);
 document.getElementById("tuto-passer").addEventListener("click", fermerTuto);
 document.getElementById("tuto-suivant").addEventListener("click", () => {
-  if (etapeTuto === TUTO.length - 1) return fermerTuto();
-  etapeTuto++;
-  afficherEtapeTuto();
+    if (etapeTuto === TUTO.length - 1) return fermerTuto();
+    etapeTuto++;
+    afficherEtapeTuto();
 });

@@ -597,7 +597,6 @@ footer {
 
 
 /* Tutoriel */
-.tuto-icone { font-size: 3rem; }
 .tuto-points { display: flex; justify-content: center; gap: 8px; }
 .tuto-points span { width: 10px; height: 10px; border-radius: 50%; background: #ccc; transition: all 0.2s; }
 .tuto-points span.actif { background: var(--bleu); width: 24px; border-radius: 6px; }
@@ -607,3 +606,42 @@ footer {
   text-decoration: underline; cursor: pointer;
   font-family: inherit; font-size: 1rem;
 }
+
+
+/* Bilan de fin */
+.bilan {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+}
+.tuile {
+  background: white;
+  border: 2px solid var(--bleu);
+  border-radius: 14px;
+  padding: 12px 8px;
+  display: flex; flex-direction: column; gap: 4px;
+  animation: arrivee 0.4s ease-out both;
+}
+.tuile:nth-child(2) { animation-delay: 0.1s; }
+.tuile:nth-child(3) { animation-delay: 0.2s; }
+.tuile:nth-child(4) { animation-delay: 0.3s; }
+.tuile strong { font-family: 'Fraunces', serif; font-size: 1.8rem; color: var(--bleu); }
+.tuile span { font-size: 0.8rem; opacity: 0.8; }
+.conseils { max-width: 640px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.conseils p { background: white; border-left: 4px solid var(--bleu); border-radius: 8px; padding: 10px 14px; }
+
+@media (max-width: 600px) {
+  .bilan { grid-template-columns: repeat(2, 1fr); }
+}
+
+
+/* Icônes */
+.bi { margin-right: 0.15em; }
+.bi-fire { color: #E8590C; }
+.bi-x-circle-fill { color: #E03131; }
+.bi-check-circle-fill { color: #2F9E44; }
+.tuto-icone { font-size: 2.6rem; color: var(--bleu); }
+.tache-titre .bi, .conseils .bi, .popup h3 .bi { color: var(--bleu); }
+.conseils .bi-fire { color: #E8590C; }

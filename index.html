@@ -8,6 +8,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -17,7 +18,7 @@
     <section id="ecran-titre" class="ecran">
         <h1>PROMPT RUSH</h1>
         <p class="sous-titre">2 minutes. 1 PME. 1 IA.</p>
-        <p>Ton IA peut-elle faire décoller ton entreprise ?</p>
+        <p>Votre IA peut-elle faire décoller votre entreprise ?</p>
         <button id="btn-jouer" class="btn">Jouer</button>
         <button id="btn-tuto" class="lien">Comment jouer ?</button>
     </section>
@@ -37,13 +38,13 @@
 
         <main class="zone-jeu">
             <aside class="actives">
-                <h2>Ton équipe IA</h2>
+                <h2>Votre équipe IA</h2>
                 <ul id="liste-actives"></ul>
             </aside>
             <div class="zone-robot">
                 <div class="robot-cadre">
                     <img id="robot" class="robot" src="img/robot1.webp" alt="Robot IA">
-                    <span id="badge-humain" class="badge cache">👤 Validé par un humain</span>
+                    <span id="badge-humain" class="badge cache"><i class="bi bi-person-check-fill"></i> Validé par un humain</span>
                 </div>
                 <div class="jauge">Chaleur
                     <div class="barre">
@@ -62,8 +63,8 @@
 
         <div class="usine">
             <div id="tapis" class="tapis"></div>
-            <div class="ligne-equipe">Ton équipe : <span id="equipe"></span></div>
-            <p class="legende">🤖 IA : rapide mais ça chauffe · 👤 Humain : lent mais sûr · Attention aux pièges !</p>
+            <div class="ligne-equipe">Votre équipe : <span id="equipe"></span></div>
+            <p class="legende"><i class="bi bi-robot"></i> IA : rapide mais ça chauffe · <i class="bi bi-person-fill"></i> Humain : lent mais sûr · Attention aux pièges !</p>
         </div>
 
         <!-- POPUP -->
@@ -81,6 +82,8 @@
         <h2>Fin de l'année !</h2>
         <p class="score"><span id="score-final">0</span> heures gagnées</p>
         <p id="rang" class="rang"></p>
+        <div id="bilan" class="bilan"></div>
+        <div id="conseils" class="conseils"></div>
         <p>Ce que vous venez de faire en 2 minutes, AXEM le fait pour vos équipes : formation, automatisations, agents
             sous validation humaine.</p>
         <a class="btn" href="https://www.axem-ia.fr/" target="_blank">Réserver mon premier échange offert</a>
