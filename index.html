@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Rush</title>
+    <!-- Polices de la charte AXEM -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ÉCRAN 1 : TITRE -->
+    <section id="ecran-titre" class="ecran">
+        <h1>PROMPT RUSH</h1>
+        <p class="sous-titre">2 minutes. 1 PME. 1 IA.</p>
+        <p>Ton IA peut-elle faire décoller ton entreprise ?</p>
+        <button id="btn-jouer" class="btn">Jouer</button>
+    </section>
+
+    <!-- ÉCRAN 2 : JEU (caché au départ) -->
+    <section id="ecran-jeu" class="ecran cache">
+
+        <header class="hud">
+            <div>Mois <span id="mois">1</span>/12</div>
+            <div><span id="heures">0</span> h gagnées</div>
+            <div class="jauge">Confiance
+                <div class="barre">
+                    <div id="barre-confiance" class="remplissage"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="zone-jeu">
+            <!-- Centre : le robot à cliquer + sa chaleur -->
+            <aside class="actives">
+                <h2>Ton équipe IA</h2>
+                <ul id="liste-actives"></ul>
+            </aside>
+            <div class="zone-robot">
+                <button id="robot" class="robot">🤖</button>
+                <div class="jauge">Chaleur
+                    <div class="barre">
+                        <div id="barre-chaleur" class="remplissage chaud"></div>
+                    </div>
+                </div>
+                <p id="message"></p>
+            </div>
+
+            <!-- Droite : la boutique (remplie par game.js) -->
+            <aside class="boutique">
+                <h2>Améliorations</h2>
+                <div id="liste-ameliorations"></div>
+            </aside>
+        </main>
+
+        <!-- Fenêtre pour les événements et les quiz (cachée par défaut) -->
+        <div id="popup" class="popup cache">
+            <h3 id="popup-titre"></h3>
+            <p id="popup-texte"></p>
+            <div id="popup-choix"></div>
+        </div>
+    </section>
+
+    <!-- ÉCRAN 3 : FIN (caché au départ) -->
+    <section id="ecran-fin" class="ecran cache">
+        <h2>Fin de l'année !</h2>
+        <p class="score"><span id="score-final">0</span> heures gagnées</p>
+        <p id="rang" class="rang"></p>
+        <p>Ce que vous venez de faire en 2 minutes, AXEM le fait pour vos équipes : formation, automatisations, agents
+            sous validation humaine.</p>
+        <a class="btn" href="https://www.axem-ia.fr/" target="_blank">Réserver mon premier échange offert</a>
+        <button id="btn-rejouer" class="btn btn-secondaire">Rejouer</button>
+    </section>
+
+    <footer>Un jeu créé par Mambaye SOW pour AXEM IA</footer>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
