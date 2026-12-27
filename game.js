@@ -33,6 +33,93 @@ const AMELIORATIONS = [
     }
 ];
 
+// ================== ÉVÉNEMENTS ==================
+const EVENEMENTS = [
+    {
+        id: "hallucination",
+        titre: "⚠️ Le robot a inventé un chiffre dans un devis !",
+        texte: "Le montant semble crédible… mais il ne vient de nulle part.",
+        protegePar: "validationHumaine",            // si acheté : bloqué automatiquement
+        choix: [
+            { label: "Vérifier avant d'envoyer (−5 h)", action: () => { etat.heures -= 5; return "Bonne idée : erreur corrigée."; } },
+            {
+                label: "Envoyer quand même", action: () => {
+                    if (Math.random() < 0.5) { etat.confiance -= 30; return "Le client a vu l'erreur… −30 confiance."; }
+                    return "Ouf, ça passe cette fois. Mais c'était risqué.";
+                }
+            }
+        ]
+    },
+    {
+        id: "donnees",
+        titre: "🔓 Un salarié a collé des données clients dans une IA publique",
+        texte: "Il voulait juste gagner du temps.",
+        choix: [
+            { label: "Former l'équipe aux bonnes pratiques (−20 h)", action: () => { etat.heures -= 20; return "L'équipe sait maintenant quoi ne pas partager."; } },
+            { label: "Ignorer", action: () => { etat.confiance -= 20; return "Les clients l'apprennent… −20 confiance."; } }
+        ]
+    },
+    {
+        id: "urgent",
+        titre: "📩 Un client demande un devis urgent",
+        texte: "Il le veut avant ce soir.",
+        choix: [
+            {
+                label: "Répondre", action: () => {
+                    if (etat.autoDevis) { etat.heures += 50; return "Devis automatisé envoyé en 2 minutes : +50 h !"; }
+                    return "Sans automatisation, trop tard… client perdu.";
+                }
+            }
+        ]
+    }
+];
+
+// ================== QUIZ ==================
+const QUIZ = [
+    {
+        q: "Tu peux coller le fichier clients complet dans un ChatGPT gratuit pour qu'il le trie ?",
+        r: ["Oui, c'est rapide", "Non, pas de données sensibles dans une IA non validée par l'entreprise", "Oui si tu supprimes l'historique après"],
+        bonne: 1, expli: "Les données confidentielles ne vont que dans des outils approuvés par l'entreprise."
+    },
+    {
+        q: "L'IA te donne un chiffre précis pour un devis. Tu fais quoi ?",
+        r: ["Tu l'envoies", "Tu le vérifies avant", "Tu demandes à l'IA si elle est sûre"],
+        bonne: 1, expli: "Une IA peut inventer des chiffres convaincants : c'est une hallucination."
+    },
+    {
+        q: "Quel prompt donne le meilleur résultat ?",
+        r: ["« Écris un mail »", "« Mail relance vite »", "« Écris un mail de relance poli à un client qui n'a pas payé sa facture de mars, 5 lignes max »"],
+        bonne: 2, expli: "Contexte + objectif + format : la base d'un bon prompt."
+    },
+    {
+        q: "Un agent IA prépare les réponses aux clients. Bonne pratique ?",
+        r: ["Il envoie tout seul", "Un humain valide avant l'envoi", "On ne lit que les longues"],
+        bonne: 1, expli: "La validation humaine évite les erreurs coûteuses."
+    },
+    {
+        q: "L'IA te cite une loi ou une source. Tu…",
+        r: ["La copies telle quelle", "Vérifies qu'elle existe vraiment", "Ajoutes « selon l'IA »"],
+        bonne: 1, expli: "Les IA peuvent inventer des références."
+    },
+    {
+        q: "Par où commencer pour mettre l'IA dans une PME ?",
+        r: ["Acheter tous les outils", "Repérer les tâches répétitives, métier par métier", "Remplacer une équipe"],
+        bonne: 1, expli: "D'abord un diagnostic, puis on automatise ce qui fait vraiment gagner du temps."
+    },
+    {
+        q: "La première réponse de l'IA n'est pas bonne. Tu…",
+        r: ["Abandonnes", "Recopies la même question", "Précises ta demande et itères"],
+        bonne: 2, expli: "On améliore le résultat en reformulant et en ajoutant du contexte."
+    },
+    {
+        q: "L'IA peut-elle remplacer la relecture d'un contrat par un juriste ?",
+        r: ["Oui", "Non : elle aide à préparer, l'humain décide", "Oui si le contrat est court"],
+        bonne: 1, expli: "L'IA assiste, la responsabilité reste humaine."
+    }
+];
+const INTERVALLE_POPUP = 20;   // secondes de jeu entre deux popups
+const TEMPS_QUIZ = 10;         // secondes pour répondre
+
 
 // ================== RÉGLAGES ==================
 const DUREE_PARTIE = 120;        // secondes (2 min = 12 mois)
@@ -58,7 +145,12 @@ function nouvellePartie() {
         formation: false,
         autoDevis: false,
         validationHumaine: false,
-        achats: []          // id des améliorations achetées
+        achats: [],
+        pause: false,
+        prochainPopup: 12,                    // 1er popup au bout de 12 s
+        tourQuiz: false,                      // alterne événement / quiz
+        pileEvenements: melanger([...EVENEMENTS]),
+        pileQuiz: melanger([...QUIZ])         // id des améliorations achetées
     };
 }
 
@@ -83,7 +175,7 @@ function afficherEcran(id) {
 
 // ================== CLIC SUR LE ROBOT ==================
 function clicRobot() {
-    if (!etat.enCours || etat.surchauffe > 0) return; // bloqué
+    if (!etat.enCours || etat.pause || etat.surchauffe > 0) return; // bloqué
 
     etat.heures += etat.gainParClic;
     etat.chaleur += CHALEUR_PAR_CLIC * etat.multChaleur;
@@ -97,7 +189,16 @@ function clicRobot() {
 }
 
 // ================== MISE À JOUR (logique) ==================
-function update(dt) {               // dt = temps écoulé depuis la dernière image, en secondes
+function update(dt) {
+    if (etat.pause) return;                 // jeu figé pendant un popup
+
+    etat.prochainPopup -= dt;
+    if (etat.prochainPopup <= 0) {
+        etat.prochainPopup = INTERVALLE_POPUP;
+        etat.tourQuiz ? ouvrirQuiz() : ouvrirEvenement();
+        etat.tourQuiz = !etat.tourQuiz;
+        return;
+    }              // dt = temps écoulé depuis la dernière image, en secondes
     etat.temps += dt;
     etat.heures += etat.gainParSeconde * dt;
 
@@ -128,7 +229,7 @@ function render() {
 function afficherMessage(texte) {
     const m = document.getElementById("message");
     m.textContent = texte;
-    setTimeout(() => { if (m.textContent === texte) m.textContent = ""; }, 2000);
+    setTimeout(() => { if (m.textContent === texte) m.textContent = ""; }, 3500);
 }
 
 // ================== BOUCLE DE JEU ==================
@@ -143,7 +244,7 @@ function boucle(maintenant) {
     update(dt);
     render();
 
-        idBoucle = requestAnimationFrame(boucle);
+    idBoucle = requestAnimationFrame(boucle);
 }
 
 // ================== BOUTIQUE ==================
@@ -175,6 +276,92 @@ function acheter(a) {
     document.getElementById("robot").textContent = a.robot;   // le robot évolue
     afficherMessage(`✨ ${a.nom} débloqué !`);
     afficherBoutique();
+}
+
+
+// ================== POPUPS ==================
+function melanger(tab) {                       // mélange de Fisher-Yates
+    for (let i = tab.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tab[i], tab[j]] = [tab[j], tab[i]];
+    }
+    return tab;
+}
+
+let minuteurQuiz = null;
+
+function ouvrirPopup(titre, texte, boutons) {
+    etat.pause = true;
+    document.getElementById("popup-titre").textContent = titre;
+    document.getElementById("popup-texte").textContent = texte;
+    const zone = document.getElementById("popup-choix");
+    zone.innerHTML = "";
+    boutons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "choix";
+        const lettre = "ABC"[boutons.indexOf(b)];
+        btn.innerHTML = `<span class="lettre">${lettre}</span><span>${b.label}</span>`;
+        if (b.cache) btn.classList.add("elimine");   // indice : réponse éliminée
+        btn.addEventListener("click", b.onClick);
+        zone.appendChild(btn);
+    });
+    document.getElementById("popup").classList.remove("cache");
+}
+
+function fermerPopup(message) {
+    clearInterval(minuteurQuiz);
+    document.getElementById("popup").classList.add("cache");
+    etat.pause = false;
+    dernierTemps = performance.now();               // évite un "saut" de temps après la pause
+    if (message) afficherMessage(message);
+}
+
+function ouvrirEvenement() {
+    if (etat.pileEvenements.length === 0) etat.pileEvenements = melanger([...EVENEMENTS]);
+    const ev = etat.pileEvenements.pop();
+
+    // Protégé par une amélioration ? L'erreur est bloquée sans popup
+    if (ev.protegePar && etat[ev.protegePar]) {
+        afficherMessage("🛡️ La validation humaine a bloqué une erreur de l'IA !");
+        return;
+    }
+    ouvrirPopup(ev.titre, ev.texte, ev.choix.map(c => ({
+        label: c.label,
+        onClick: () => fermerPopup(c.action())
+    })));
+}
+
+function ouvrirQuiz() {
+    if (etat.pileQuiz.length === 0) etat.pileQuiz = melanger([...QUIZ]);
+    const qz = etat.pileQuiz.pop();
+
+    // Indice si l'équipe est formée : on élimine une mauvaise réponse
+    const mauvaises = qz.r.map((_, i) => i).filter(i => i !== qz.bonne);
+    const eliminee = etat.formation ? mauvaises[Math.floor(Math.random() * mauvaises.length)] : -1;
+
+    let restant = TEMPS_QUIZ;
+    ouvrirPopup("🧠 Quiz éclair", `${qz.q} (${restant} s)`, qz.r.map((rep, i) => ({
+        label: rep,
+        cache: i === eliminee,
+        onClick: () => repondreQuiz(i === qz.bonne, qz.expli)
+    })));
+
+    minuteurQuiz = setInterval(() => {
+        restant--;
+        document.getElementById("popup-texte").textContent = `${qz.q} (${restant} s)`;
+        if (restant <= 0) repondreQuiz(false, "Temps écoulé ! " + qz.expli);
+    }, 1000);
+}
+
+function repondreQuiz(juste, expli) {
+    if (juste) {
+        etat.heures += 30;
+        etat.chaleur /= 2;
+        fermerPopup("✅ Bonne réponse ! +30 h. " + expli);
+    } else {
+        etat.confiance -= 15;
+        fermerPopup("❌ Raté : −15 confiance. " + expli);
+    }
 }
 
 // ================== DÉBUT / FIN ==================

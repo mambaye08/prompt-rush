@@ -126,17 +126,6 @@ h1 {
     width: 0%;
 }
 
-.popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: white;
-    border: 3px solid var(--bleu);
-    border-radius: 16px;
-    padding: 24px;
-    max-width: 420px;
-}
 
 footer {
     margin-top: auto;
@@ -210,3 +199,75 @@ footer {
 @keyframes disparition {
   to { opacity: 0; transform: translateY(-20px); }
 }
+
+/* Calque flou et grisé derrière la popup */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(11, 13, 18, 0.45);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: fondu 0.2s ease-out;
+}
+
+.popup {
+  background: var(--creme);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(11, 13, 18, 0.35);
+  animation: pop 0.25s ease-out;
+}
+
+/* Les réponses en cartes */
+#popup-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.choix {
+  background: white;
+  color: var(--encre);
+  border: 2px solid var(--bleu);
+  border-radius: 14px;
+  padding: 16px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.choix:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(35, 73, 255, 0.25);
+  background: #EEF1FF;
+}
+.choix .lettre {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: var(--creme);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+.choix.elimine { opacity: 0.25; text-decoration: line-through; pointer-events: none; }
+
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#message { min-height: 1.5em; font-weight: 600; max-width: 320px; }
