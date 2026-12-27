@@ -3,12 +3,12 @@
 const AMELIORATIONS = [
     {
         id: "prompt", nom: "Prompt structuré", prix: 15, robot: "🤖",
-        desc: "Contexte + objectif + format : clic ×2",
+        desc: "Contexte + objectif + format : l'IA rapporte ×2",
         effet: () => { etat.gainParClic = 2; }
     },
     {
         id: "biblio", nom: "Bibliothèque de prompts", prix: 40, robot: "🤖",
-        desc: "Clic ×3, le robot chauffe 30 % moins",
+        desc: "L'IA rapporte ×3 et chauffe 30 % moins",
         effet: () => { etat.gainParClic = 3; etat.multChaleur = 0.7; }
     },
     {
@@ -24,13 +24,14 @@ const AMELIORATIONS = [
     {
         id: "mails", nom: "Automatisation mails & relances", prix: 500, robot: "🚀",
         desc: "Tri des mails et relances : +12 h/s",
-        effet: () => { etat.gainParSeconde += 12; }
+        effet: () => { etat.gainParSeconde += 12; etat.autoMails = true; }
     },
     {
         id: "agent", nom: "Agent IA + validation humaine", prix: 900, robot: "🧠",
         desc: "+25 h/s, et un humain valide : plus d'erreurs graves",
         effet: () => { etat.gainParSeconde += 25; etat.validationHumaine = true; }
     }
+
 ];
 
 // ================== ÉVÉNEMENTS ==================
@@ -127,6 +128,26 @@ const CHALEUR_PAR_CLIC = 8;
 const REFROIDISSEMENT = 15;      // chaleur perdue par seconde
 const DUREE_SURCHAUFFE = 3;      // secondes de blocage
 
+
+// ================== TÂCHES DU TAPIS ==================
+const TYPES_TACHES = [
+    { type: "mail", icone: "📧", nom: "Répondre à un client", gainIA: 3 },
+    { type: "devis", icone: "📄", nom: "Préparer un devis", gainIA: 4 },
+    { type: "reunion", icone: "📝", nom: "Résumer une réunion", gainIA: 3 },
+    { type: "relance", icone: "🔔", nom: "Relancer une facture", gainIA: 3 }
+];
+// Les pièges ont l'air de tâches normales : il faut lire !
+const PIEGES = [
+    { type: "piege", icone: "📂", nom: "Envoyer le fichier clients à une IA publique" },
+    { type: "piege", icone: "✍️", nom: "Laisser l'IA signer un contrat" },
+    { type: "piege", icone: "📊", nom: "Publier un chiffre de l'IA sans vérifier" },
+    { type: "piege", icone: "📧", nom: "Envoyer un mail RH sensible sans relire" }
+];
+const VITESSE_TAPIS = 90;          // px par seconde
+const GAIN_HUMAIN = 1;
+const CHALEUR_PAR_TACHE_IA = 14;
+const PROBA_PIEGE = 0.2;           // 1 tâche sur 5 est un piège
+
 // ================== ÉTAT DU JEU ==================
 // Comme une struct en C : tout ce qui décrit la partie en cours
 let etat = {};
@@ -150,7 +171,12 @@ function nouvellePartie() {
         prochainPopup: 12,                    // 1er popup au bout de 12 s
         tourQuiz: false,                      // alterne événement / quiz
         pileEvenements: melanger([...EVENEMENTS]),
-        pileQuiz: melanger([...QUIZ])         // id des améliorations achetées
+        pileQuiz: melanger([...QUIZ]),        // id des améliorations achetées
+        autoMails: false,
+        taches: [],
+        idTache: 0,
+        prochainSpawn: 1,
+        humainOccupe: 0
     };
 }
 
@@ -173,21 +199,6 @@ function afficherEcran(id) {
     }, 250);
 }
 
-// ================== CLIC SUR LE ROBOT ==================
-function clicRobot() {
-    if (!etat.enCours || etat.pause || etat.surchauffe > 0) return; // bloqué
-
-    etat.heures += etat.gainParClic;
-    etat.chaleur += CHALEUR_PAR_CLIC * etat.multChaleur;
-
-    if (etat.chaleur >= 100) {
-        etat.chaleur = 100;
-        etat.surchauffe = DUREE_SURCHAUFFE;
-        etat.confiance -= 10;
-        afficherMessage("🔥 Surchauffe ! Ton robot a fait une erreur.");
-    }
-}
-
 // ================== MISE À JOUR (logique) ==================
 function update(dt) {
     if (etat.pause) return;                 // jeu figé pendant un popup
@@ -198,7 +209,26 @@ function update(dt) {
         etat.tourQuiz ? ouvrirQuiz() : ouvrirEvenement();
         etat.tourQuiz = !etat.tourQuiz;
         return;
-    }              // dt = temps écoulé depuis la dernière image, en secondes
+    }
+    // Apparition des tâches, de plus en plus vite (2,2 s → 0,9 s)
+    etat.prochainSpawn -= dt;
+    if (etat.prochainSpawn <= 0) {
+        creerTache();
+        etat.prochainSpawn = 2.2 - 1.3 * (etat.temps / DUREE_PARTIE);
+    }
+    if (etat.humainOccupe > 0) etat.humainOccupe -= dt;
+
+    // Avancée des tâches sur le tapis
+    const largeur = document.getElementById("tapis").clientWidth;
+    etat.taches.forEach(t => {
+        if (t.fini) return;
+        t.x += VITESSE_TAPIS * dt;
+        if (t.x > largeur * 0.45 && estAutomatisee(t)) traiter(t, "auto");
+        else if (t.x > largeur) expirer(t);
+    });
+    etat.taches = etat.taches.filter(t => !t.supprime);
+
+    // dt = temps écoulé depuis la dernière image, en secondes
     etat.temps += dt;
     etat.heures += etat.gainParSeconde * dt;
 
@@ -224,6 +254,12 @@ function render() {
         const a = AMELIORATIONS.find(x => x.id === btn.dataset.id);
         btn.disabled = etat.heures < a.prix;
     });
+    etat.taches.forEach(t => {
+        t.el.style.transform = `translateX(${t.x}px)`;
+        t.el.querySelector(".b-ia").disabled = etat.surchauffe > 0;
+        t.el.querySelector(".b-humain").disabled = etat.humainOccupe > 0;
+    });
+    document.getElementById("tapis").classList.toggle("pause", etat.pause);
 }
 
 function afficherMessage(texte) {
@@ -278,6 +314,98 @@ function acheter(a) {
     afficherBoutique();
 }
 
+// ================== TAPIS ==================
+function creerTache() {
+    const liste = Math.random() < PROBA_PIEGE ? PIEGES : TYPES_TACHES;
+    const modele = liste[Math.floor(Math.random() * liste.length)];
+    const t = { ...modele, id: etat.idTache++, x: -190, fini: false, supprime: false };
+
+    const el = document.createElement("div");
+    el.className = "tache";
+    el.innerHTML = `
+    <div class="tache-titre">${t.icone} ${t.nom}</div>
+    <div class="tache-boutons">
+      <button class="b-ia">🤖 IA</button>
+      <button class="b-humain">👤 Humain</button>
+    </div>`;
+    el.querySelector(".b-ia").addEventListener("click", () => traiter(t, "ia"));
+    el.querySelector(".b-humain").addEventListener("click", () => traiter(t, "humain"));
+    t.el = el;
+    document.getElementById("tapis").appendChild(el);
+    etat.taches.push(t);
+}
+
+function estAutomatisee(t) {
+    if (t.type === "piege") return etat.validationHumaine;   // l'agent bloque les pièges
+    if (etat.validationHumaine) return true;                  // l'agent gère tout le reste
+    if (t.type === "devis") return etat.autoDevis;
+    if (t.type === "mail" || t.type === "relance") return etat.autoMails;
+    return false;
+}
+
+function traiter(t, mode) {
+    if (t.fini || etat.pause || !etat.enCours) return;
+
+    if (mode === "ia") {
+        if (etat.surchauffe > 0) return;
+        if (t.type === "piege") {
+            etat.confiance -= 20;
+            afficherMessage("❌ Ça, on ne le confie jamais à l'IA !");
+            return finirTache(t, "−20 confiance", "rate");
+        }
+        const gain = t.gainIA * etat.gainParClic;
+        etat.heures += gain;
+        etat.chaleur += CHALEUR_PAR_TACHE_IA * etat.multChaleur;
+        if (etat.chaleur >= 100) {
+            etat.chaleur = 100;
+            etat.surchauffe = DUREE_SURCHAUFFE;
+            etat.confiance -= 10;
+            afficherMessage("🔥 Surchauffe ! Trop de tâches confiées d'un coup.");
+        }
+        finirTache(t, `+${gain} h`, "ok");
+
+    } else if (mode === "humain") {
+        if (etat.humainOccupe > 0) return;
+        etat.humainOccupe = etat.formation ? 0.8 : 1.5;
+        if (t.type === "piege") {
+            etat.heures += 5;
+            afficherMessage("👏 Bien vu, c'était un piège !");
+            finirTache(t, "Bien vu ! +5 h", "ok");
+        } else {
+            etat.heures += GAIN_HUMAIN;
+            finirTache(t, `+${GAIN_HUMAIN} h`, "ok");
+        }
+
+    } else {   // "auto" : traité par une automatisation
+        if (t.type === "piege") return finirTache(t, "🛡️ Bloqué", "ok");
+        const gain = t.gainIA * etat.gainParClic;
+        etat.heures += gain;
+        finirTache(t, `⚙️ +${gain} h`, "ok");
+    }
+}
+
+function expirer(t) {
+    if (t.type === "piege") return finirTache(t, "", "neutre");   // piège ignoré : pas grave
+    etat.confiance -= 3;
+    finirTache(t, "Oubliée −3", "rate");
+}
+
+function finirTache(t, texte, style) {
+    t.fini = true;
+    t.el.classList.add("finie");
+    if (texte) flotter(texte, t.x, style);
+    setTimeout(() => { t.el.remove(); t.supprime = true; }, 300);
+}
+
+function flotter(texte, x, style) {
+    const f = document.createElement("div");
+    f.className = "flottant " + style;
+    f.textContent = texte;
+    f.style.left = (x + 50) + "px";
+    document.getElementById("tapis").appendChild(f);
+    setTimeout(() => f.remove(), 900);
+}
+
 
 // ================== POPUPS ==================
 function melanger(tab) {                       // mélange de Fisher-Yates
@@ -305,6 +433,8 @@ function ouvrirPopup(titre, texte, boutons) {
         btn.addEventListener("click", b.onClick);
         zone.appendChild(btn);
     });
+      zone.classList.add("verrou");
+  setTimeout(() => zone.classList.remove("verrou"), 800);
     document.getElementById("popup").classList.remove("cache");
 }
 
@@ -367,7 +497,9 @@ function repondreQuiz(juste, expli) {
 // ================== DÉBUT / FIN ==================
 function lancerPartie() {
     nouvellePartie();
+    document.getElementById("tapis").innerHTML = "";
     // Remise à zéro de l'affichage
+
     document.getElementById("robot").textContent = "🤖";
     document.getElementById("message").textContent = "";
     afficherBoutique();
@@ -407,4 +539,3 @@ function calculerRang(score) {
 // ================== BRANCHEMENT DES BOUTONS ==================
 document.getElementById("btn-jouer").addEventListener("click", lancerPartie);
 document.getElementById("btn-rejouer").addEventListener("click", lancerPartie);
-document.getElementById("robot").addEventListener("click", clicRobot);
