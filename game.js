@@ -160,7 +160,9 @@ const PIEGES = [
     { type: "piege", icone: "🏥", nom: "Partager le dossier médical d'un salarié" }
 ];
 
-const VITESSE_TAPIS = 90;          // px par seconde
+const VITESSE_DEPART = 90;        // px/s au mois 1
+const VITESSE_FIN = 150;          // px/s au mois 12
+const ECART_MIN = 210;            // largeur d'une carte (190) + 20 px d'espace
 const GAIN_HUMAIN = 1;
 
 
@@ -194,7 +196,8 @@ function nouvellePartie() {
         idTache: 0,
         prochainSpawn: 1,
         equipe: [0, 0, 0],
-        depense: 0
+        depense: 0,
+        decalageTapis: 0
     };
 }
 
@@ -229,21 +232,29 @@ function update(dt) {
         return;
     }
     // Apparition des tâches, de plus en plus vite (2,2 s → 0,9 s)
+    // Vitesse du tapis : accélère au fil des mois
+    const vitesse = VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE);
+    etat.decalageTapis += vitesse * dt;
+
+    // Nouvelle tâche : seulement s'il y a la place derrière la précédente
     etat.prochainSpawn -= dt;
-    if (etat.prochainSpawn <= 0) {
+    const derniere = etat.taches[etat.taches.length - 1];
+    const place = !derniere || derniere.x > -190 + ECART_MIN;
+    if (etat.prochainSpawn <= 0 && place) {
         creerTache();
         etat.prochainSpawn = 2.2 - 1.3 * (etat.temps / DUREE_PARTIE);
     }
     etat.equipe = etat.equipe.map(t => Math.max(0, t - dt));
 
-    // Avancée des tâches sur le tapis
+    // Avancée des tâches
     const largeur = document.getElementById("tapis").clientWidth;
     etat.taches.forEach(t => {
         if (t.fini) return;
-        t.x += VITESSE_TAPIS * dt;
+        t.x += vitesse * dt;
         if (t.x > largeur * 0.45 && estAutomatisee(t)) traiter(t, "auto");
         else if (t.x > largeur) expirer(t);
     });
+   
     etat.taches = etat.taches.filter(t => !t.supprime);
 
     // dt = temps écoulé depuis la dernière image, en secondes
@@ -258,6 +269,7 @@ function update(dt) {
 
     // Conditions de fin
     if (etat.temps >= DUREE_PARTIE || etat.confiance <= 0) finPartie();
+      etat.heures = Math.max(0, etat.heures);
 }
 
 // ================== AFFICHAGE ==================
@@ -267,7 +279,7 @@ function render() {
     document.getElementById("heures").textContent = Math.floor(etat.heures);
     document.getElementById("barre-confiance").style.width = Math.max(0, etat.confiance) + "%";
     document.getElementById("barre-chaleur").style.width = etat.chaleur + "%";
-     document.getElementById("robot").classList.toggle("surchauffe", etat.surchauffe > 0);
+    document.getElementById("robot").classList.toggle("surchauffe", etat.surchauffe > 0);
     document.querySelectorAll(".amelioration").forEach(btn => {
         const a = AMELIORATIONS.find(x => x.id === btn.dataset.id);
         btn.disabled = etat.heures < a.prix;
@@ -280,6 +292,7 @@ function render() {
     document.getElementById("tapis").classList.toggle("pause", etat.pause);
     document.getElementById("equipe").innerHTML = etat.equipe
         .map(t => `<span class="${t > 0 ? "occupe" : ""}">👤</span>`).join("");
+    document.getElementById("tapis").style.backgroundPosition = `${etat.decalageTapis % 80}px 0`;
 }
 
 function afficherMessage(texte) {
@@ -447,12 +460,12 @@ function finirTache(t, texte, style) {
     t.el.classList.add("finie");
     if (texte) flotter(texte, t.x, style);
     setTimeout(() => { t.el.remove(); t.supprime = true; }, 300);
-      if (style === "ok") {
-    const robot = document.getElementById("robot");
-    robot.classList.remove("saut");
-    void robot.offsetWidth;            // astuce pour relancer l'animation
-    robot.classList.add("saut");
-  }
+    if (style === "ok") {
+        const robot = document.getElementById("robot");
+        robot.classList.remove("saut");
+        void robot.offsetWidth;            // astuce pour relancer l'animation
+        robot.classList.add("saut");
+    }
 }
 
 function flotter(texte, x, style) {
