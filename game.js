@@ -2,32 +2,32 @@
 // Chaque amélioration = un objet (comme un tableau de structs en C)
 const AMELIORATIONS = [
     {
-        id: "prompt", nom: "Prompt structuré", prix: 15, robot: "🤖",
+        id: "prompt", nom: "Prompt structuré", prix: 15, robot: "img/robot1.webp",
         desc: "Contexte + objectif + format : l'IA rapporte ×2",
         effet: () => { etat.gainParClic = 2; }
     },
     {
-        id: "biblio", nom: "Bibliothèque de prompts", prix: 40, robot: "🤖",
+        id: "biblio", nom: "Bibliothèque de prompts", prix: 40, robot: "img/robot1.webp",
         desc: "L'IA rapporte ×3 et chauffe 30 % moins",
         effet: () => { etat.gainParClic = 3; etat.multChaleur = 0.7; }
     },
     {
-        id: "formation", nom: "Formation de l'équipe", prix: 80, robot: "🦾",
+        id: "formation", nom: "Formation de l'équipe", prix: 80, robot: "img/robot2.webp",
         desc: "Toute l'équipe utilise l'IA : +2 h/s",
         effet: () => { etat.gainParSeconde += 2; etat.formation = true; }
     },
     {
-        id: "devis", nom: "Automatisation des devis", prix: 150, robot: "🦾",
+        id: "devis", nom: "Automatisation des devis", prix: 150, robot: "img/robot2.webp",
         desc: "Les devis se préparent tout seuls : +6 h/s",
         effet: () => { etat.gainParSeconde += 6; etat.autoDevis = true; }
     },
     {
-        id: "mails", nom: "Automatisation mails & relances", prix: 250, robot: "🚀",
+        id: "mails", nom: "Automatisation mails & relances", prix: 250, robot: "img/robot3.webp",
         desc: "Tri des mails et relances : +12 h/s",
         effet: () => { etat.gainParSeconde += 12; etat.autoMails = true; }
     },
     {
-        id: "agent", nom: "Agent IA + validation humaine", prix: 400, robot: "🧠",
+        id: "agent", nom: "Agent IA + validation humaine", prix: 400, robot: "img/robot3.webp",
         desc: "+25 h/s, et un humain valide : plus d'erreurs graves",
         effet: () => { etat.gainParSeconde += 25; etat.validationHumaine = true; }
     }
@@ -267,7 +267,7 @@ function render() {
     document.getElementById("heures").textContent = Math.floor(etat.heures);
     document.getElementById("barre-confiance").style.width = Math.max(0, etat.confiance) + "%";
     document.getElementById("barre-chaleur").style.width = etat.chaleur + "%";
-    document.getElementById("robot").style.opacity = etat.surchauffe > 0 ? 0.4 : 1;
+     document.getElementById("robot").classList.toggle("surchauffe", etat.surchauffe > 0);
     document.querySelectorAll(".amelioration").forEach(btn => {
         const a = AMELIORATIONS.find(x => x.id === btn.dataset.id);
         btn.disabled = etat.heures < a.prix;
@@ -349,7 +349,16 @@ function acheter(a) {
     etat.depense += a.prix;
     etat.achats.push(a.id);
     a.effet();
-    document.getElementById("robot").textContent = a.robot;   // le robot évolue
+    const robot = document.getElementById("robot");
+    if (!robot.src.endsWith(a.robot)) {          // on n'anime que si l'image change
+        robot.src = a.robot;
+        robot.classList.add("evolution");
+        setTimeout(() => robot.classList.remove("evolution"), 600);
+    }
+    if (a.id === "agent") {                      // forme finale
+        robot.classList.add("final");
+        document.getElementById("badge-humain").classList.remove("cache");
+    }
     afficherMessage(`✨ ${a.nom} débloqué !`);
     afficherBoutique();
 }
@@ -438,6 +447,12 @@ function finirTache(t, texte, style) {
     t.el.classList.add("finie");
     if (texte) flotter(texte, t.x, style);
     setTimeout(() => { t.el.remove(); t.supprime = true; }, 300);
+      if (style === "ok") {
+    const robot = document.getElementById("robot");
+    robot.classList.remove("saut");
+    void robot.offsetWidth;            // astuce pour relancer l'animation
+    robot.classList.add("saut");
+  }
 }
 
 function flotter(texte, x, style) {
@@ -543,7 +558,10 @@ function lancerPartie() {
     document.getElementById("tapis").innerHTML = "";
     // Remise à zéro de l'affichage
 
-    document.getElementById("robot").textContent = "🤖";
+    const robot = document.getElementById("robot");
+    robot.src = "img/robot1.webp";
+    robot.classList.remove("final");
+    document.getElementById("badge-humain").classList.add("cache");
     document.getElementById("message").textContent = "";
     dejaAffichees = [];
     afficherBoutique();
