@@ -226,7 +226,7 @@ function update(dt) {
     }
     const largeur = document.getElementById("tapis").clientWidth;
     const echelle = Math.min(1, largeur / 900);
-        const vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE)) * echelle;
+    const vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * (etat.temps / DUREE_PARTIE)) * echelle;
     etat.decalageTapis += vitesse * dt;
 
     etat.prochainSpawn -= dt;
@@ -238,14 +238,14 @@ function update(dt) {
     }
     etat.equipe = etat.equipe.map(t => Math.max(0, t - dt));
 
-   
+
     etat.taches.forEach(t => {
         if (t.fini) return;
         t.x += vitesse * dt;
         if (t.x > largeur * 0.45 && estAutomatisee(t)) traiter(t, "auto");
         else if (t.x > largeur) expirer(t);
     });
-   
+
     etat.taches = etat.taches.filter(t => !t.supprime);
 
     etat.temps += dt;
@@ -256,7 +256,7 @@ function update(dt) {
     if (etat.surchauffe > 0) etat.surchauffe -= dt;
 
     if (etat.temps >= DUREE_PARTIE || etat.confiance <= 0) finPartie();
-      etat.heures = Math.max(0, etat.heures);
+    etat.heures = Math.max(0, etat.heures);
 }
 
 // ================== AFFICHAGE ==================
@@ -546,6 +546,52 @@ function repondreQuiz(juste, expli) {
     }
 }
 
+// ================== TUTORIEL ==================
+const TUTO = [
+    {
+        icone: "🏭", titre: "Ton tapis de tâches",
+        texte: "Des tâches arrivent sur le tapis. Pour chacune, choisis : 🤖 IA (rapide et rentable, mais le robot chauffe) ou 👤 Humain (sûr, mais ton équipe n'a que 3 personnes)."
+    },
+    {
+        icone: "⚠️", titre: "Repère les pièges",
+        texte: "Certaines tâches ne doivent jamais être confiées à l'IA : données sensibles, contrats, chiffres non vérifiés… Lis bien avant de cliquer !"
+    },
+    {
+        icone: "🚀", titre: "Fais grandir ton IA",
+        texte: "Dépense tes heures en améliorations : formation, automatisations, agent IA. Réponds aux quiz pour gagner des bonus. Tu as 12 mois, soit 2 minutes !"
+    }
+];
+let etapeTuto = 0;
+
+function ouvrirTuto() {
+    etapeTuto = 0;
+    afficherEtapeTuto();
+    document.getElementById("tuto").classList.remove("cache");
+}
+
+function afficherEtapeTuto() {
+    const e = TUTO[etapeTuto];
+    document.getElementById("tuto-icone").textContent = e.icone;
+    document.getElementById("tuto-titre").textContent = e.titre;
+    document.getElementById("tuto-texte").textContent = e.texte;
+    document.getElementById("tuto-points").innerHTML = TUTO
+        .map((_, i) => `<span class="${i === etapeTuto ? "actif" : ""}"></span>`).join("");
+    document.getElementById("tuto-suivant").textContent =
+        etapeTuto === TUTO.length - 1 ? "C'est parti !" : "Suivant";
+}
+
+function fermerTuto() {
+    document.getElementById("tuto").classList.add("cache");
+    try { localStorage.setItem("promptRushTutoVu", "1"); } catch (e) { }
+    lancerPartie();
+}
+
+function demarrer() {
+    let dejaVu = false;
+    try { dejaVu = localStorage.getItem("promptRushTutoVu") === "1"; } catch (e) { }
+    dejaVu ? lancerPartie() : ouvrirTuto();
+}
+
 // ================== DÉBUT / FIN ==================
 function lancerPartie() {
     nouvellePartie();
@@ -592,5 +638,12 @@ function calculerRang(score) {
 }
 
 // ================== BRANCHEMENT DES BOUTONS ==================
-document.getElementById("btn-jouer").addEventListener("click", lancerPartie);
+document.getElementById("btn-jouer").addEventListener("click", demarrer);
 document.getElementById("btn-rejouer").addEventListener("click", lancerPartie);
+document.getElementById("btn-tuto").addEventListener("click", ouvrirTuto);
+document.getElementById("tuto-passer").addEventListener("click", fermerTuto);
+document.getElementById("tuto-suivant").addEventListener("click", () => {
+  if (etapeTuto === TUTO.length - 1) return fermerTuto();
+  etapeTuto++;
+  afficherEtapeTuto();
+});

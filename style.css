@@ -594,3 +594,16 @@ footer {
   #score-final { font-size: 3.5rem; }
   .legende { font-size: 0.75rem; }
 }
+
+
+/* Tutoriel */
+.tuto-icone { font-size: 3rem; }
+.tuto-points { display: flex; justify-content: center; gap: 8px; }
+.tuto-points span { width: 10px; height: 10px; border-radius: 50%; background: #ccc; transition: all 0.2s; }
+.tuto-points span.actif { background: var(--bleu); width: 24px; border-radius: 6px; }
+.tuto-boutons { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.lien {
+  background: none; border: none; color: var(--bleu);
+  text-decoration: underline; cursor: pointer;
+  font-family: inherit; font-size: 1rem;
+}
