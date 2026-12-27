@@ -727,6 +727,26 @@ function calculerRang(score) {
     return "Dirigeant augmenté";
 }
 
+const URL_JEU = "https://mambaye08.github.io/prompt-rush/";
+
+function partager() {
+    const score = Math.floor(etat.heures + etat.depense);
+    const texte = `J'ai gagné ${score} heures et je suis « ${calculerRang(score)} » sur Prompt Rush. Saurez-vous faire mieux ?`;
+    const btn = document.getElementById("btn-partager");
+
+    // Sur téléphone : menu de partage (WhatsApp, SMS, LinkedIn…)
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        navigator.share({ title: "Prompt Rush", text: texte, url: URL_JEU }).catch(() => { });
+        return;
+    }
+
+    // Sur ordinateur : copie dans le presse-papiers
+    navigator.clipboard.writeText(`${texte} ${URL_JEU}`).then(() => {
+        btn.innerHTML = `${ic("check-circle-fill")} Message copié !`;
+        setTimeout(() => btn.innerHTML = `${ic("share-fill")} Défier un collègue`, 2000);
+    }).catch(() => { });
+}
+
 // ================== BRANCHEMENT DES BOUTONS ==================
 document.getElementById("btn-jouer").addEventListener("click", demarrer);
 document.getElementById("btn-rejouer").addEventListener("click", lancerPartie);
@@ -737,3 +757,4 @@ document.getElementById("tuto-suivant").addEventListener("click", () => {
     etapeTuto++;
     afficherEtapeTuto();
 });
+document.getElementById("btn-partager").addEventListener("click", partager);
